@@ -4,6 +4,21 @@
     ViewData["Title"] = "Tienda";
 }
 
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:9999;">
+    <div id="carritoToast" class="toast align-items-center border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body fw-bold" id="toastMensaje"></div>
+            <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="px-3 pb-2">
+            <a href="/Carrito" class="btn btn-sm btn-light w-100 mt-1">
+                🛒 Ver carrito (<span id="toastCount">0</span>)
+            </a>
+        </div>
+    </div>
+</div>
+
 <div class="container mt-4">
 
     <div class="row mb-4">
@@ -15,9 +30,14 @@
                     <option value="">Todas las categorías</option>
                     @foreach (var cat in ViewBag.Categorias)
                     {
-                        <option value="@cat.Id" selected="@(ViewBag.CategoriaId==cat.Id ? "selected" : null)">
-                            @cat.Nombre
-                        </option>
+                        @if (ViewBag.CategoriaId != null && ViewBag.CategoriaId == cat.Id)
+                        {
+                            <option value="@cat.Id" selected>@cat.Nombre</option>
+                        }
+                        else
+                        {
+                            <option value="@cat.Id">@cat.Nombre</option>
+                        }
                     }
                 </select>
                 <button type="submit" class="btn btn-primary">Filtrar</button>
@@ -25,14 +45,6 @@
             </form>
         </div>
     </div>
-
-    @if (TempData["Mensaje"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show">
-            @TempData["Mensaje"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
 
     @if (!Model.Any())
     {
@@ -90,13 +102,10 @@
                                     </a>
                                     @if (producto.TieneStock())
                                     {
-                                        <form asp-controller="Carrito" asp-action="Agregar" method="post" class="flex-grow-1">
-                                            <input type="hidden" name="productoId" value="@producto.Id" />
-                                            <input type="hidden" name="cantidad" value="1" />
-                                            <button type="submit" class="btn btn-primary btn-sm w-100">
-                                                🛒 Agregar
-                                            </button>
-                                        </form>
+                                        <button class="btn btn-primary btn-sm flex-grow-1"
+                                                onclick="agregarAlCarrito(@producto.Id, this)">
+                                            🛒 Agregar
+                                        </button>
                                     }
                                 </div>
                             </div>
@@ -107,3 +116,48 @@
         </div>
     }
 </div>
+
+@section Scripts {
+<script>
+function agregarAlCarrito(productoId, btn) {
+    btn.disabled = true;
+    btn.textContent = '...';
+
+    fetch('/Carrito/Agregar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `productoId=${productoId}&cantidad=1`
+    })
+    .then(r => r.json())
+    .then(data => {
+        const toast = document.getElementById('carritoToast');
+        const msg = document.getElementById('toastMensaje');
+        const count = document.getElementById('toastCount');
+
+        msg.textContent = data.mensaje;
+        count.textContent = data.total ?? '';
+
+        if (data.ok) {
+            toast.classList.remove('bg-danger', 'text-white');
+            toast.classList.add('bg-success', 'text-white');
+            // Actualizar badge navbar
+            const badge = document.getElementById('carritoBadge');
+            if (badge) badge.textContent = data.total;
+        } else {
+            toast.classList.remove('bg-success', 'text-white');
+            toast.classList.add('bg-danger', 'text-white');
+        }
+
+        const bsToast = new bootstrap.Toast(toast, { delay: 4000 });
+        bsToast.show();
+
+        btn.disabled = false;
+        btn.textContent = '🛒 Agregar';
+    })
+    .catch(() => {
+        btn.disabled = false;
+        btn.textContent = '🛒 Agregar';
+    });
+}
+</script>
+}

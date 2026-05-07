@@ -1,9 +1,23 @@
 @model TiendaVirtualYanten.Models.Producto
 
-
 @{
-    ViewData["Title"] = @Model.Nombre;
+    ViewData["Title"] = Model.Nombre;
 }
+
+{{-- Toast lateral --}}
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:9999;">
+    <div id="carritoToast" class="toast align-items-center border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body fw-bold" id="toastMensaje"></div>
+            <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="px-3 pb-2">
+            <a href="/Carrito" class="btn btn-sm btn-light w-100 mt-1">
+                🛒 Ver carrito (<span id="toastCount">0</span>)
+            </a>
+        </div>
+    </div>
+</div>
 
 <div class="container mt-4">
     <nav aria-label="breadcrumb" class="mb-3">
@@ -32,7 +46,6 @@
         <div class="col-md-7">
             <span class="badge bg-secondary mb-2">@Model.Categoria?.Nombre</span>
             <h2 class="fw-bold">@Model.Nombre</h2>
-
             <h3 class="text-primary fw-bold my-3">$@Model.Precio.ToString("N2")</h3>
 
             @if (!string.IsNullOrEmpty(Model.Descripcion))
@@ -63,28 +76,70 @@
                     <th class="bg-light">Categoría</th>
                     <td>@Model.Categoria?.Nombre</td>
                 </tr>
-                <tr>
-                    <th class="bg-light">Valor inventario</th>
-                    <td>$@Model.CalcularValorInventario().ToString("N2")</td>
-                </tr>
             </table>
 
             @if (Model.TieneStock())
             {
-                <form asp-controller="Carrito" asp-action="Agregar" method="post" class="d-flex gap-2 align-items-center">
-                    <input type="hidden" name="productoId" value="@Model.Id" />
+                <div class="d-flex gap-2 align-items-center">
                     <div class="input-group" style="max-width:130px;">
                         <span class="input-group-text">Cant.</span>
-                        <input type="number" name="cantidad" value="1" min="1" max="@Model.Stock"
+                        <input type="number" id="cantidadInput" value="1" min="1" max="@Model.Stock"
                                class="form-control" />
                     </div>
-                    <button type="submit" class="btn btn-primary">
+                    <button class="btn btn-primary" onclick="agregarDesdeDetalle(@Model.Id, @Model.Stock)">
                         🛒 Agregar al carrito
                     </button>
-                </form>
+                </div>
+                <small class="text-muted mt-1 d-block">Máximo disponible: @Model.Stock unidades</small>
             }
 
             <a asp-action="Tienda" class="btn btn-outline-secondary mt-3">← Volver a la tienda</a>
         </div>
     </div>
 </div>
+
+@section Scripts {
+<script>
+function agregarDesdeDetalle(productoId, stockMax) {
+    const input = document.getElementById('cantidadInput');
+    let cantidad = parseInt(input.value);
+
+    if (isNaN(cantidad) || cantidad < 1) cantidad = 1;
+    if (cantidad > stockMax) {
+        cantidad = stockMax;
+        input.value = stockMax;
+    }
+
+    fetch('/Carrito/Agregar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `productoId=${productoId}&cantidad=${cantidad}`
+    })
+    .then(r => r.json())
+    .then(data => {
+        const toast = document.getElementById('carritoToast');
+        const msg = document.getElementById('toastMensaje');
+        const count = document.getElementById('toastCount');
+
+        msg.textContent = data.mensaje;
+        count.textContent = data.total ?? '';
+
+        if (data.ok) {
+            toast.classList.remove('bg-danger', 'text-white');
+            toast.classList.add('bg-success', 'text-white');
+            const badge = document.getElementById('carritoBadge');
+            if (badge) {
+                badge.textContent = data.total;
+                badge.style.display = '';
+            }
+        } else {
+            toast.classList.remove('bg-success', 'text-white');
+            toast.classList.add('bg-danger', 'text-white');
+        }
+
+        const bsToast = new bootstrap.Toast(toast, { delay: 4000 });
+        bsToast.show();
+    });
+}
+</script>
+}

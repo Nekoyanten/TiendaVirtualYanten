@@ -5,7 +5,7 @@
 namespace TiendaVirtualYanten.Migrations
 {
     /// <inheritdoc />
-    public partial class AgregarImagenDescripcion : Migration
+    public partial class NombreUnicoNuevo : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

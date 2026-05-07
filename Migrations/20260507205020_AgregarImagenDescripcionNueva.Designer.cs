@@ -11,8 +11,8 @@ using TiendaVirtualYanten.Data;
 namespace TiendaVirtualYanten.Migrations
 {
     [DbContext(typeof(TiendaContext))]
-    [Migration("20260504221231_AgregarImagenDescripcion")]
-    partial class AgregarImagenDescripcion
+    [Migration("20260507205020_AgregarImagenDescripcionNueva")]
+    partial class AgregarImagenDescripcionNueva
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

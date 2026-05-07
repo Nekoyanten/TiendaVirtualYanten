@@ -41,12 +41,10 @@
                         <li class="nav-item me-2">
                             <a class="nav-link text-white position-relative" asp-controller="Carrito" asp-action="Index">
                                 🛒
-                                @if (carritoCount > 0)
-                                {
-                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                                        @carritoCount
-                                    </span>
-                                }
+                                <span id="carritoBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                      @(carritoCount == 0 ? "style=display:none" : "")>
+                                    @carritoCount
+                                </span>
                             </a>
                         </li>
                         @if (Context.Session.GetString("UsuarioNombre") != null)

@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using TiendaVirtualYanten.Data;
 using TiendaVirtualYanten.Helpers;
 using TiendaVirtualYanten.Models;
@@ -21,14 +20,27 @@ namespace TiendaVirtualYanten.Controllers
             return View(carrito);
         }
 
+        // Agregar — responde JSON para el toast
         [HttpPost]
         public IActionResult Agregar(int productoId, int cantidad = 1)
         {
             var producto = _context.Productos.Find(productoId);
-            if (producto == null) return RedirectToAction("Tienda", "Producto");
+            if (producto == null)
+                return Json(new { ok = false, mensaje = "Producto no encontrado." });
+
+            if (!producto.TieneStock())
+                return Json(new { ok = false, mensaje = "Este producto está agotado." });
+
+            // Ver cuánto hay ya en el carrito
+            var carrito = CarritoHelper.Obtener(HttpContext.Session);
+            var enCarrito = carrito.Items.FirstOrDefault(i => i.ProductoId == productoId)?.Cantidad ?? 0;
+            var disponible = producto.Stock - enCarrito;
+
+            if (disponible <= 0)
+                return Json(new { ok = false, mensaje = $"Ya tienes el máximo disponible ({producto.Stock}) en tu carrito." });
 
             if (cantidad < 1) cantidad = 1;
-            if (cantidad > producto.Stock) cantidad = producto.Stock;
+            if (cantidad > disponible) cantidad = disponible;
 
             CarritoHelper.Agregar(HttpContext.Session, new CarritoItem
             {
@@ -39,8 +51,8 @@ namespace TiendaVirtualYanten.Controllers
                 ImagenUrl = producto.ImagenUrl
             });
 
-            TempData["Mensaje"] = $"'{producto.Nombre}' agregado al carrito.";
-            return RedirectToAction("Index");
+            var total = CarritoHelper.Obtener(HttpContext.Session).TotalItems;
+            return Json(new { ok = true, mensaje = $"'{producto.Nombre}' agregado al carrito.", total });
         }
 
         [HttpPost]
@@ -60,17 +72,65 @@ namespace TiendaVirtualYanten.Controllers
         [HttpPost]
         public IActionResult ActualizarCantidad(int productoId, int cantidad)
         {
+            var producto = _context.Productos.Find(productoId);
+            if (producto == null) return RedirectToAction("Index");
+
             var carrito = CarritoHelper.Obtener(HttpContext.Session);
             var item = carrito.Items.FirstOrDefault(i => i.ProductoId == productoId);
+
             if (item != null)
             {
                 if (cantidad <= 0)
                     carrito.Items.Remove(item);
                 else
-                    item.Cantidad = cantidad;
+                    // Nunca puede superar el stock real de la BD
+                    item.Cantidad = Math.Min(cantidad, producto.Stock);
+
                 CarritoHelper.Guardar(HttpContext.Session, carrito);
             }
             return RedirectToAction("Index");
+        }
+
+        // Finalizar compra — descuenta stock
+        [HttpPost]
+        public IActionResult FinalizarCompra()
+        {
+            var carrito = CarritoHelper.Obtener(HttpContext.Session);
+            if (!carrito.Items.Any())
+            {
+                TempData["Error"] = "Tu carrito está vacío.";
+                return RedirectToAction("Index");
+            }
+
+            // Validar stock antes de procesar
+            foreach (var item in carrito.Items)
+            {
+                var producto = _context.Productos.Find(item.ProductoId);
+                if (producto == null || producto.Stock < item.Cantidad)
+                {
+                    TempData["Error"] = $"Stock insuficiente para '{item.Nombre}'. Solo quedan {producto?.Stock ?? 0} unidades.";
+                    return RedirectToAction("Index");
+                }
+            }
+
+            // Descontar stock
+            foreach (var item in carrito.Items)
+            {
+                var producto = _context.Productos.Find(item.ProductoId);
+                if (producto != null)
+                    producto.Stock -= item.Cantidad;
+            }
+
+            _context.SaveChanges();
+            CarritoHelper.Vaciar(HttpContext.Session);
+
+            TempData["Exito"] = "¡Compra realizada con éxito! Tu pedido está en camino.";
+            return RedirectToAction("Confirmacion");
+        }
+
+        public IActionResult Confirmacion()
+        {
+            return View();
         }
     }
 }
