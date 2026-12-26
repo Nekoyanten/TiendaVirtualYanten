@@ -1,0 +1,76 @@
+@model AparienciaForm
+@{
+    ViewData["Title"] = "Apariencia"; var n = Actual.Negocio!;
+    var colorFondo = Model.ColorFondo ?? "#f4efe6"; var colorAcento = Model.ColorAcento ?? "#0b6e63";
+}
+<div class="cab">
+    <div><h1>Apariencia de tu tienda</h1><p class="suave">Los cambios se ven a la derecha antes de guardar. Tus clientes los ven al guardar.</p></div>
+    <div class="acciones"><a class="sec" asp-action="Index">Volver a ajustes</a><a class="sec" href="/@n.Enlace" target="_blank" rel="noopener">Ver mi tienda</a></div>
+</div>
+<div class="dos">
+    <form asp-action="Apariencia" method="post" enctype="multipart/form-data" class="form" data-apariencia data-muestra-url="@Url.Action("Muestra")">
+        @if (!ViewData.ModelState.IsValid) { <div asp-validation-summary="All" role="alert"></div> }
+
+        <fieldset><legend>Fondo</legend>
+            <div class="ops">
+                @foreach (var (c, t) in Apariencia.Fondos) { <label class="op"><input type="radio" name="Fondo" value="@c" checked="@(Model.Fondo == c)" /><span>@t</span></label> }
+            </div>
+            <label class="campo" data-si="Fondo=propio"><span>Color del fondo</span><input type="color" name="ColorFondo" value="@colorFondo" /></label>
+            <p class="suave" data-si="Fondo=propio">El texto se vuelve claro u oscuro solo, para que siempre se lea bien.</p>
+        </fieldset>
+
+        <fieldset><legend>Color de acento</legend>
+            <p class="suave">Botones, enlaces y precios destacados.</p>
+            <div class="colores">
+                @foreach (var a in Apariencia.Acentos.Keys)
+                {
+                    <label class="op"><input type="radio" name="Acento" value="@a" checked="@(Model.Acento == a)" /><span class="punto punto-@a" aria-hidden="true"></span><span>@(char.ToUpper(a[0]) + a[1..])</span></label>
+                }
+                <label class="op"><input type="radio" name="Acento" value="propio" checked="@(Model.Acento == "propio")" /><span class="punto punto-propio" aria-hidden="true"></span><span>Propio</span></label>
+            </div>
+            <label class="campo" data-si="Acento=propio"><span>Tu color de acento</span><input type="color" name="ColorAcento" value="@colorAcento" /></label>
+            <p class="contraste" data-contraste aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset><legend>Letra y forma</legend>
+            <label class="campo"><span>Tipo de letra</span><select asp-for="Fuente">@foreach (var (c, t) in Apariencia.Fuentes) { <option value="@c">@t</option> }</select></label>
+            <label class="campo"><span>Esquinas de botones y fotos</span><select asp-for="Esquinas">@foreach (var (c, t) in Apariencia.Esquinas) { <option value="@c">@t</option> }</select></label>
+            <label class="campo"><span>Cómo mostrar los productos</span><select asp-for="Vista">@foreach (var (c, t) in Apariencia.Vistas) { <option value="@c">@t</option> }</select></label>
+        </fieldset>
+
+        <fieldset><legend>Imágenes</legend>
+            <label class="campo"><span>Logo cuadrado, en JPG, PNG o WebP de hasta 5 MB</span><input asp-for="Logo" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+            @if (n.LogoUrl != null) { <label class="op"><input asp-for="QuitarLogo" type="checkbox" /><span>Quitar el logo actual</span></label> }
+            <label class="campo"><span>Portada horizontal, se recorta en proporción 16:5</span><input asp-for="Portada" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+            @if (n.PortadaUrl != null) { <label class="op"><input asp-for="QuitarPortada" type="checkbox" /><span>Quitar la portada actual</span></label> }
+        </fieldset>
+
+        <fieldset><legend>Anuncio y redes</legend>
+            <label class="campo"><span>Anuncio en una franja arriba de la tienda, vacío para no mostrarlo</span><input asp-for="Anuncio" maxlength="140" placeholder="Domicilio gratis los viernes" /></label>
+            <div class="fila-campos">
+                <label class="campo"><span>Usuario de Instagram</span><input asp-for="Instagram" maxlength="31" placeholder="mitienda" /></label>
+                <label class="campo"><span>Página de Facebook</span><input asp-for="Facebook" maxlength="51" placeholder="mitienda" /></label>
+            </div>
+        </fieldset>
+
+        <div class="acciones"><button class="boton">Guardar apariencia</button></div>
+    </form>
+
+    <aside aria-label="Vista previa">
+        <div class="muestra" data-muestra data-fuente="@Model.Fuente" data-esquinas="@Model.Esquinas" data-vista="@Model.Vista">
+            <p class="anuncio" data-m-anuncio hidden="@(Model.Anuncio == "")">@Model.Anuncio</p>
+            @if (n.PortadaUrl != null) { <img class="portada" src="@n.PortadaUrl" alt="" /> }
+            <div class="barra-sup"><span class="marca">@if (n.LogoUrl != null) { <img src="@n.LogoUrl" alt="" /> }@n.Nombre</span><span class="menu"><a href="#" tabindex="-1">Entrar</a></span></div>
+            <div class="m-cuerpo">
+                <h1>@n.Nombre</h1>
+                @if (n.Lema != "") { <p class="suave">@n.Lema</p> }
+                <div class="lista">
+                    <article class="prod"><span class="foto">A</span><div><h2>Producto de ejemplo</h2><span class="precio">$12.500</span></div><span class="boton">Agregar</span></article>
+                    <article class="prod"><span class="foto">B</span><div><h2>Otro producto</h2><span class="precio">$8.900</span> <span class="mal">Agotado</span></div><span class="paso"><button type="button" tabindex="-1">−</button><output>2</output><button type="button" tabindex="-1">+</button></span></article>
+                </div>
+                <p><a href="#" tabindex="-1">Un enlace</a> · <span class="bien">Pedido confirmado</span></p>
+            </div>
+        </div>
+        <form asp-action="RestablecerApariencia" method="post" class="junto"><button class="enlace">Volver a la apariencia inicial</button></form>
+    </aside>
+</div>

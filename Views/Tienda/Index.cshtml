@@ -1,0 +1,54 @@
+@model TiendaVista
+@{
+    Layout = "_Tienda"; ViewData["Title"] = "Tienda"; ViewData["Main"] = "con-barra";
+    var n = Actual.Negocio!;
+    string Enlace(int? cat, int pagina = 1) => Url.Action("Index", new { negocio = n.Enlace, q = Model.Q == "" ? null : Model.Q, cat, pagina = pagina == 1 ? (int?)null : pagina })!;
+}
+@if (n.PortadaUrl != null) { <img class="portada" src="@n.PortadaUrl" alt="" /> }
+<div class="cab">
+    <div><h1>@n.Nombre</h1>@if (n.Lema != "") { <p class="suave">@n.Lema</p> }</div>
+    <div data-zona="repetir">@if (Model.PuedeRepetir) { <form asp-action="Repetir" asp-route-negocio="@Actual.Negocio!.Enlace" method="post"><button class="sec">Repetir mi último pedido</button></form> }</div>
+</div>
+<div class="filtros">
+    <form method="get" action="/@n.Enlace" role="search">
+        <input type="search" name="q" value="@Model.Q" placeholder="Buscar un producto" aria-label="Buscar un producto" data-busqueda />
+        @if (Model.Cat != null) { <input type="hidden" name="cat" value="@Model.Cat" /> }
+    </form>
+    @if (Model.Categorias.Count > 1)
+    {
+        <nav class="cats" aria-label="Categorías" data-zona="categorias">
+            <a href="@Enlace(null)" aria-current="@(Model.Cat == null ? "true" : null)">Todo</a>
+            @foreach (var c in Model.Categorias) { <a href="@Enlace(c.Id)" aria-current="@(Model.Cat == c.Id ? "true" : null)">@c.Nombre</a> }
+        </nav>
+    }
+</div>
+<section data-zona="lista" aria-label="Productos">
+    @if (Model.Productos.Count == 0)
+    {
+        <p class="vacio">No hay productos que coincidan. Prueba con otra palabra o mira <a href="/@n.Enlace">todos los productos</a>.</p>
+    }
+    <div class="lista">
+        @foreach (var p in Model.Productos)
+        {
+            var varias = p.Variantes.Count > 1;
+            var precios = p.Variantes.Select(v => v.Precio).Distinct().Order().ToList();
+            <article class="prod">
+                <a class="foto" href="/@n.Enlace/p/@p.Id" tabindex="-1" aria-hidden="true">@if (p.ImagenUrl != null) { <img src="@p.ImagenUrl" alt="" loading="lazy" width="76" height="76" /> } else { @p.Nombre[..1] }</a>
+                <div>
+                    <h2><a href="/@n.Enlace/p/@p.Id">@p.Nombre</a></h2>
+                    <span class="precio">@(precios.Count > 1 ? "Desde " : "")@Formato.Pesos(precios[0])</span>@if (p.Medida != "") { <span class="suave"> por @p.Medida</span> }
+                    @if (p.GarantiaMeses > 0) { <br /><span class="suave">Garantía de @p.GarantiaMeses meses</span> }
+                </div>
+                @if (!varias) { var v = p.Variantes[0]; v.Producto = p; <partial name="_Cantidad" model="(v, Model.Carrito.GetValueOrDefault(v.Id), Model.Disponibles[v.Id], false)" /> }
+                else
+                {
+                    <div class="tallas" role="group" aria-label="@p.Opcion1 de @p.Nombre">
+                        @foreach (var v in p.Variantes) { v.Producto = p; <partial name="_Cantidad" model="(v, Model.Carrito.GetValueOrDefault(v.Id), Model.Disponibles[v.Id], true)" /> }
+                    </div>
+                }
+            </article>
+        }
+    </div>
+    @if (Model.HayMas) { <p class="centro junto"><a class="sec" href="@Enlace(Model.Cat, Model.Pagina + 1)">Ver más productos</a></p> }
+</section>
+<partial name="_Barra" />

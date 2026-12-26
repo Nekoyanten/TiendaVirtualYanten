@@ -1,0 +1,54 @@
+@model DatosForm
+@{
+    Layout = "_Tienda"; ViewData["Title"] = "Tus datos";
+    var n = Actual.Negocio!; var lineas = (List<LineaCarrito>)ViewBag.Lineas; var subtotal = lineas.Sum(l => l.Total);
+}
+<p><a class="enlace" href="/@n.Enlace">Volver a los productos</a></p>
+<div class="cab"><h1>¿A nombre de quién?</h1></div>
+<div class="dos">
+    <form asp-action="Datos" asp-route-negocio="@Actual.Negocio!.Enlace" method="post" class="form">
+        <div asp-validation-summary="ModelOnly" role="alert"></div>
+        <input type="hidden" asp-for="Clave" /><input type="hidden" name="SubtotalVisto" value="@subtotal" />
+        <label class="campo"><span>Nombre</span><input asp-for="Nombre" autocomplete="name" required /><span asp-validation-for="Nombre"></span></label>
+        <label class="campo"><span>Celular</span><input asp-for="Celular" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="3[0-9]{9}" title="10 dígitos, empezando por 3" required /><span asp-validation-for="Celular"></span></label>
+        <fieldset>
+            <legend>Entrega</legend>
+            @if (n.AceptaRecoger) { <label class="op"><input type="radio" name="Domicilio" value="false" checked="@(!Model.Domicilio)" /><span>Recoger en la tienda</span>Gratis</label> }
+            @if (n.AceptaDomicilio) { <label class="op"><input type="radio" name="Domicilio" value="true" checked="@Model.Domicilio" /><span>Recibir a domicilio</span>@(n.TarifaDomicilio == 0 ? "Gratis" : Formato.Pesos(n.TarifaDomicilio))</label> }
+        </fieldset>
+        <label class="campo" data-si="Domicilio=true"><span>Dirección</span><input asp-for="Direccion" autocomplete="street-address" required /></label>
+        <fieldset>
+            <legend>Pago</legend>
+            @if (n.AceptaEfectivo) { <label class="op"><input type="radio" asp-for="Medio" value="Efectivo" /><span>Efectivo al recibir</span></label> }
+            @if (n.AceptaTarjeta) { <label class="op"><input type="radio" asp-for="Medio" value="Tarjeta" /><span>Tarjeta al recibir</span></label> }
+            @if (n.AceptaTransferencia) { <label class="op"><input type="radio" asp-for="Medio" value="Transferencia" /><span>Transferencia. Verás los datos al confirmar</span></label> }
+        </fieldset>
+        <details>
+            <summary>Agregar nota, correo o documento</summary>
+            <div class="form">
+                <label class="campo"><span>Nota para la tienda</span><input asp-for="Nota" /></label>
+                <label class="campo"><span>Correo</span><input asp-for="Correo" type="email" autocomplete="email" /><span asp-validation-for="Correo"></span></label>
+                <div class="fila-campos">
+                    <label class="campo"><span>Tipo de documento</span><select asp-for="TipoDocumento">@foreach (var (c, t) in Documentos.Tipos) { <option value="@c">@t</option> }</select></label>
+                    <label class="campo"><span>Número</span><input asp-for="Documento" /></label>
+                </div>
+            </div>
+        </details>
+        <label class="op"><input type="checkbox" name="Autoriza" value="true" required /><span>Autorizo el uso de mis datos para gestionar este pedido. <a href="/privacidad" target="_blank">Ver política</a></span></label>
+        <span asp-validation-for="Autoriza"></span>
+        <div><button class="boton">Confirmar pedido</button></div>
+    </form>
+    <aside class="panel">
+        <h2>Tu pedido</h2>
+        <div class="junto">
+            @foreach (var l in lineas)
+            {
+                <div class="fila"><span>@Formato.Cantidad(l.Cantidad, l.Variante.Producto!.Medida) @l.Variante.NombreCompleto @if (l.Disponible < l.Cantidad) { <br /><span class="mal">Solo quedan @Formato.Cantidad(l.Disponible)</span> }</span><span>@Formato.Pesos(l.Total)</span></div>
+            }
+            @if (n.AceptaDomicilio && n.TarifaDomicilio > 0) { <div class="fila" data-si="Domicilio=true"><span>Domicilio</span><span>@Formato.Pesos(n.TarifaDomicilio)</span></div> }
+            <div class="fila total" data-si="Domicilio=false" hidden="@(Model.Domicilio)"><span>Total</span><span>@Formato.Pesos(subtotal)</span></div>
+            <div class="fila total" data-si="Domicilio=true" hidden="@(!Model.Domicilio)"><span>Total</span><span>@Formato.Pesos(subtotal + n.TarifaDomicilio)</span></div>
+        </div>
+        @if (subtotal < n.PedidoMinimo) { <p class="ojo junto">El pedido mínimo es @Formato.Pesos(n.PedidoMinimo).</p> }
+    </aside>
+</div>

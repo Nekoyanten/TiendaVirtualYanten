@@ -1,0 +1,32 @@
+@model Venta
+@{ var n = Actual.Negocio!; }
+<div class="recibo imprimir">
+    <h2>@(n.RazonSocial != "" ? n.RazonSocial : n.Nombre)</h2>
+    @Documentos.Mostrar(n.TipoDocumento, n.Documento)<br />
+    @if (n.Direccion != "") { @($"{n.Direccion} {n.Municipio}")<br /> }
+    @(n.ResponsableIva ? "Responsable de IVA" : "No responsable de IVA")
+    <hr />
+    <strong>Comprobante de venta @Model.Numero</strong><br />
+    @Formato.Momento(Model.Fecha)<br />
+    Atendió @Model.Usuario?.Nombre<br />
+    Cliente: @(Model.Cliente == null || Model.Cliente.Documento == "" ? (Model.Cliente?.Nombre ?? "Consumidor final") : $"{Model.Cliente.Nombre}, {Documentos.Mostrar(Model.Cliente.TipoDocumento, Model.Cliente.Documento)}")
+    @if (Model.Anulada) { <br /><strong>VENTA ANULADA</strong> }
+    <hr />
+    @foreach (var l in Model.Lineas)
+    {
+        <div class="fila"><span>@Formato.Cantidad(l.Cantidad, l.Medida) @l.Descripcion@if (l.Seriales.Count > 0) { <br />@("Serial " + string.Join(", ", l.Seriales.Select(s => s.Serial))) }@if (l.GarantiaMeses > 0) { <br />@($"Garantía {l.GarantiaMeses} meses") }</span><span>@Formato.Pesos(l.Total + l.Descuento)</span></div>
+    }
+    @if (Model.Descuento > 0) { <div class="fila"><span>Descuento</span><span>@Formato.Pesos(-Model.Descuento)</span></div> }
+    @if (Model.Domicilio > 0) { <div class="fila"><span>Domicilio</span><span>@Formato.Pesos(Model.Domicilio)</span></div> }
+    <hr />
+    @foreach (var g in Model.Lineas.Where(l => l.Tarifa > 0).GroupBy(l => l.Impuesto)) { <div class="fila"><span>@g.Key.Texto() incluido</span><span>@Formato.Pesos(g.Sum(l => l.ValorImpuesto))</span></div> }
+    @if (Model.Redondeo != 0) { <div class="fila"><span>Redondeo en efectivo</span><span>@Formato.Pesos(Model.Redondeo)</span></div> }
+    <div class="fila"><strong>Total</strong><strong>@Formato.Pesos(Model.Total)</strong></div>
+    @foreach (var p in Model.Pagos)
+    {
+        <div class="fila"><span>@p.Medio</span><span>@Formato.Pesos(p.Recibido)</span></div>
+        @if (p.Recibido > p.Valor) { <div class="fila"><span>Cambio</span><span>@Formato.Pesos(p.Recibido - p.Valor)</span></div> }
+    }
+    <hr />
+    Comprobante de venta. No es una factura electrónica.
+</div>

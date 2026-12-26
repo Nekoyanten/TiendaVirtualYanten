@@ -1,0 +1,10 @@
+@model (decimal? Contado, decimal? Diferencia)
+@{ ViewData["Title"] = "Cerrar turno"; var d = Model.Diferencia; }
+<div class="cab"><h1>Cerrar turno</h1><a class="sec" asp-action="Index">Volver a la caja</a></div>
+<form asp-action="Cerrar" method="post" class="form corto">
+    @if (d is { } dif) { <p class="nota error" role="alert">@(dif < 0 ? "Faltan" : "Sobran") @Formato.Pesos(Math.Abs(dif)). Cuenta otra vez o escribe qué pasó para cerrar.</p> }
+    else { <p>Cuenta todo el efectivo de la caja, incluida la base. Después verás si coincide.</p> }
+    <label class="campo"><span>Efectivo contado</span><input name="contado" type="number" min="0" step="50" value="@Model.Contado?.ToString("0")" required autofocus /></label>
+    @if (d != null) { <label class="campo"><span>Motivo de la diferencia</span><input name="motivo" maxlength="200" /></label> }
+    <div><button class="boton">Cerrar turno</button></div>
+</form>

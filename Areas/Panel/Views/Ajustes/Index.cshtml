@@ -1,0 +1,58 @@
+@model AjustesForm
+@{
+    ViewData["Title"] = "Ajustes"; var n = Actual.Negocio!; var pendientes = (List<string>)ViewBag.Pendientes;
+    var url = $"{Context.Request.Scheme}://{Context.Request.Host}/{n.Enlace}";
+}
+<div class="cab"><h1>Ajustes</h1><div class="acciones"><a class="sec" asp-action="Apariencia">Apariencia</a><a class="sec" asp-action="Equipo">Equipo</a><a class="sec" asp-action="Registro">Registro de cambios</a></div></div>
+<div class="panel">
+    <strong>@(n.Publicado ? "Tu tienda está publicada" : "Tu tienda no está publicada")</strong><br /><a href="/@n.Enlace">@url</a>
+    @if (pendientes.Count > 0) { <p class="ojo">Falta: @string.Join(" ", pendientes)</p> }
+    <form asp-action="Publicar" method="post" class="junto"><input type="hidden" name="publicar" value="@(n.Publicado ? "false" : "true")" /><button class="@(n.Publicado ? "sec" : "boton")" disabled="@(!n.Publicado && pendientes.Count > 0)">@(n.Publicado ? "Ocultar tienda" : "Publicar tienda")</button></form>
+</div>
+<form asp-action="Index" method="post" class="form aparte">
+    @if (!ViewData.ModelState.IsValid) { <div asp-validation-summary="All" role="alert"></div> }
+    <div class="mitades">
+        <fieldset><legend>Tu tienda</legend>
+            <label class="campo"><span>Nombre</span><input asp-for="Nombre" maxlength="60" required /></label>
+            <label class="campo"><span>Frase corta</span><input asp-for="Lema" maxlength="120" /></label>
+            <label class="campo"><span>Horario</span><input asp-for="Horario" maxlength="120" /></label>
+            <label class="campo"><span>WhatsApp, 10 dígitos</span><input asp-for="WhatsApp" inputmode="numeric" maxlength="10" /></label>
+            <p class="suave">Colores, fondo, letra, logo, portada y redes están en <a asp-action="Apariencia">Apariencia</a>.</p>
+        </fieldset>
+        <fieldset><legend>Qué necesitas</legend>
+            <label class="op"><input asp-for="UsaVariantes" type="checkbox" /><span>Variantes, como talla o color</span></label>
+            <label class="op"><input asp-for="UsaCodigos" type="checkbox" /><span>Códigos de barras</span></label>
+            <label class="op"><input asp-for="UsaMedida" type="checkbox" /><span>Venta por peso, volumen o largo</span></label>
+            <label class="op"><input asp-for="UsaVencimientos" type="checkbox" /><span>Fechas de vencimiento</span></label>
+            <label class="op"><input asp-for="UsaSeriales" type="checkbox" /><span>Seriales</span></label>
+            <label class="op"><input asp-for="UsaGarantia" type="checkbox" /><span>Garantía</span></label>
+            <p class="suave">Lo que apagues deja de aparecer en los formularios.</p>
+        </fieldset>
+        <fieldset><legend>Entrega y pago</legend>
+            <label class="op"><input asp-for="AceptaRecoger" type="checkbox" /><span>Recoger en la tienda</span></label>
+            <label class="op"><input asp-for="AceptaDomicilio" type="checkbox" /><span>Domicilio</span></label>
+            <label class="campo" data-si="AceptaDomicilio=true"><span>Tarifa del domicilio</span><input name="TarifaDomicilio" type="number" min="0" step="50" value="@Model.TarifaDomicilio.ToString("0")" /></label>
+            <label class="campo"><span>Pedido mínimo, 0 si no hay</span><input name="PedidoMinimo" type="number" min="0" step="50" value="@Model.PedidoMinimo.ToString("0")" /></label>
+            <label class="op"><input asp-for="AceptaEfectivo" type="checkbox" /><span>Efectivo</span></label>
+            <label class="op"><input asp-for="AceptaTarjeta" type="checkbox" /><span>Tarjeta con datáfono</span></label>
+            <label class="op"><input asp-for="AceptaTransferencia" type="checkbox" /><span>Transferencia</span></label>
+            <label class="campo" data-si="AceptaTransferencia=true"><span>A dónde transferir</span><textarea asp-for="DatosTransferencia" maxlength="300"></textarea></label>
+            <label class="campo"><span>Horas para confirmar un pedido</span><input asp-for="HorasVencePedido" type="number" min="2" max="72" /></label>
+            <label class="campo"><span>Descuento máximo de un cajero, en %</span><input name="DescuentoMaxCajero" type="number" min="0" max="100" step="0.5" value="@Model.DescuentoMaxCajero.ToString("0.##")" /></label>
+        </fieldset>
+        <fieldset><legend>Datos para comprobantes y contador</legend>
+            <label class="op"><input asp-for="PersonaJuridica" type="checkbox" /><span>Es una empresa (persona jurídica)</span></label>
+            <label class="op"><input asp-for="ResponsableIva" type="checkbox" /><span>Es responsable de IVA</span></label>
+            <label class="campo"><span>Nombre legal o razón social</span><input asp-for="RazonSocial" maxlength="150" /></label>
+            <div class="fila-campos">
+                <label class="campo"><span>Documento</span><select asp-for="TipoDocumento">@foreach (var (c, t) in Documentos.Tipos) { <option value="@c">@t</option> }</select></label>
+                <label class="campo"><span>Número</span><input asp-for="Documento" maxlength="15" /></label>
+            </div>
+            <label class="campo"><span>Dirección</span><input asp-for="Direccion" maxlength="200" /></label>
+            <label class="campo"><span>Municipio</span><input asp-for="Municipio" maxlength="80" /></label>
+            <label class="campo"><span>Correo</span><input asp-for="Correo" type="email" /></label>
+            <label class="campo"><span>Teléfono</span><input asp-for="Telefono" maxlength="20" /></label>
+        </fieldset>
+    </div>
+    <div><button class="boton">Guardar ajustes</button></div>
+</form>

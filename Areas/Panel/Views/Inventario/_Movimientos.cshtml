@@ -1,0 +1,11 @@
+@model List<Movimiento>
+<div class="tabla"><table>
+    <thead><tr><th>Producto</th><th>Movimiento</th><th class="n">Cantidad</th><th>Quién</th><th>Fecha</th></tr></thead>
+    <tbody>@foreach (var m in Model)
+    {
+        <tr><th scope="row">@m.Variante!.NombreCompleto@if (m.Lote != null) { <small>Vence @Formato.Dia(m.Lote.Vence)@(m.Lote.Codigo == "" ? "" : ", lote " + m.Lote.Codigo)</small> }</th>
+            <td data-l="Movimiento"><span>@m.Tipo.Texto()@if (m.Proveedor != null) { <br /><span class="suave">@m.Proveedor.Nombre</span> }@if (m.Motivo != "") { <br /><span class="suave">@m.Motivo</span> }</span></td>
+            <td class="n" data-l="Cantidad"><span class="@(m.Cantidad < 0 ? "" : "bien")">@(m.Cantidad > 0 ? "+" : "")@Formato.Cantidad(m.Cantidad, m.Variante.Producto!.Medida)</span></td>
+            <td data-l="Quién">@m.Usuario!.Nombre</td><td data-l="Fecha">@Formato.Momento(m.Fecha)</td></tr>
+    }</tbody>
+</table></div>

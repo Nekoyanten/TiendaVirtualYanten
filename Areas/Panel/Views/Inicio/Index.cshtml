@@ -1,0 +1,55 @@
+@model InicioVista
+@{ ViewData["Title"] = "Inicio"; var r = Model.Reporte; var n = Actual.Negocio!; }
+<div class="cab">
+    <div><h1>Cómo va el negocio</h1><p class="suave">Últimos @Model.Periodo días. Las devoluciones ya están descontadas.</p></div>
+    <div class="acciones">
+        @foreach (var d in new[] { 7, 14, 30 }) { <a class="@(d == Model.Periodo ? "boton" : "sec")" asp-route-dias="@d" aria-current="@(d == Model.Periodo ? "true" : null)">@d días</a> }
+    </div>
+</div>
+@if (!n.Publicado)
+{
+    <div class="nota aviso"><strong>Tu tienda todavía no es visible.</strong> @(Model.Pendientes.Count > 0 ? string.Join(" ", Model.Pendientes) : "Ya puedes publicarla.")
+        <a asp-controller="Ajustes" asp-action="Index">Ir a ajustes</a></div>
+}
+@if (Model.PedidosNuevos > 0) { <p class="nota">Tienes @Model.PedidosNuevos @(Model.PedidosNuevos == 1 ? "pedido nuevo" : "pedidos nuevos") por confirmar. <a asp-controller="Pedidos" asp-action="Index">Ver pedidos</a></p> }
+<dl class="cifras">
+    <div><dt>Vendido</dt><dd>@Formato.Pesos(r.Total)</dd></div>
+    <div><dt>Número de ventas</dt><dd>@Formato.Cantidad(r.Ventas)</dd></div>
+    <div><dt>Ganancia bruta, sin impuestos</dt><dd>@Formato.Pesos(Dinero.APeso(r.Ganancia))</dd></div>
+    <div><dt>Margen bruto</dt><dd>@(r.BaseNeta > 0 ? Formato.Porcentaje(r.Ganancia / r.BaseNeta) : "Sin ventas")</dd></div>
+</dl>
+<div class="dos aparte">
+    <section>
+        <h2>Ventas por día</h2>
+        @if (r.Dias.All(d => d.Total == 0)) { <p class="vacio">Aún no hay ventas en este periodo. Abre la caja para registrar la primera.</p> } else { <partial name="_Grafica" model="r.Dias" /> }
+        <h2 class="aparte">Más vendidos</h2>
+        @if (r.MasVendidos.Count == 0) { <p class="suave junto">Aparecerán con las primeras ventas.</p> }
+        <ul class="lista-lineas">@foreach (var v in r.MasVendidos) { <li><span>@v.Nombre</span><span class="suave">@Formato.Cantidad(v.Cantidad, v.Medida == "" ? "und." : v.Medida)</span><b>@Formato.Pesos(v.Total)</b></li> }</ul>
+    </section>
+    <aside class="form">
+        <section><h2>Por agotarse</h2>
+            @if (Model.PorAgotarse.Count == 0) { <p class="suave junto">Todo está por encima del mínimo.</p> }
+            <ul class="lista-lineas">@foreach (var v in Model.PorAgotarse) { <li><span>@v.NombreCompleto</span><span class="@(v.Disponible <= 0 ? "mal" : "ojo")">@(v.Disponible <= 0 ? "✕ Agotado" : $"! Quedan {Formato.Cantidad(v.Disponible, v.Producto!.Medida)}")</span></li> }</ul>
+        </section>
+        @if (n.UsaVencimientos)
+        {
+            <section><h2>Por vencer</h2>
+                @if (Model.PorVencer.Count == 0) { <p class="suave junto">Nada vence en los próximos 15 días.</p> }
+                <ul class="lista-lineas">@foreach (var l in Model.PorVencer) { <li><span>@l.Variante!.NombreCompleto<br /><span class="suave">@Formato.Cantidad(l.Cantidad, l.Variante.Producto!.Medida)</span></span><span class="@(l.Vence < Formato.Hoy ? "mal" : "ojo")">@(l.Vence < Formato.Hoy ? "✕ Venció" : "! Vence") @Formato.Dia(l.Vence)</span></li> }</ul>
+            </section>
+        }
+        <section><h2>Cómo pagaron</h2>
+            <div class="junto">@foreach (var (medio, total) in r.Medios) { <div class="fila"><span>@medio</span><span>@Formato.Pesos(total)</span></div> }</div>
+            <p class="suave">Pagos recibidos, sin restar devoluciones.</p>
+        </section>
+    </aside>
+</div>
+<section class="aparte">
+    <h2>Descargar ventas</h2>
+    <form asp-action="Csv" method="get" class="linea-form junto">
+        <label class="campo"><span>Desde</span><input type="date" name="desde" value="@Formato.Hoy.AddDays(-29).ToString("yyyy-MM-dd")" /></label>
+        <label class="campo"><span>Hasta</span><input type="date" name="hasta" value="@Formato.Hoy.ToString("yyyy-MM-dd")" /></label>
+        <button class="sec">Descargar CSV</button>
+    </form>
+    <p class="suave junto">Incluye el detalle de impuestos que necesita tu contador.</p>
+</section>

@@ -1,0 +1,45 @@
+@model ProductoForm
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Nuevo producto" : Model.Nombre; var n = Actual.Negocio!;
+    var categorias = (List<Categoria>)ViewBag.Categorias; var conVariantes = Model.Opcion1 != "";
+}
+<div class="cab"><h1>@(Model.Id == 0 ? "Nuevo producto" : "Editar producto")</h1></div>
+<form asp-action="Editar" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="form dos">
+    <div class="form">
+        <div asp-validation-summary="ModelOnly" role="alert"></div>
+        <label class="campo"><span>Nombre</span><input asp-for="Nombre" maxlength="100" required /><span asp-validation-for="Nombre"></span></label>
+        <label class="campo"><span>Descripción, opcional</span><textarea asp-for="Descripcion" maxlength="1000"></textarea></label>
+        <div class="fila-campos">
+            @if (categorias.Count > 0) { <label class="campo"><span>Categoría</span><select asp-for="CategoriaId">@foreach (var c in categorias) { <option value="@c.Id">@c.Nombre</option> }</select></label> }
+            <label class="campo"><span>@(categorias.Count > 0 ? "O crea una categoría" : "Categoría")</span><input asp-for="NuevaCategoria" maxlength="60" required="@(categorias.Count == 0)" /></label>
+        </div>
+        @if (n.UsaVariantes || conVariantes)
+        {
+            <label class="op"><input type="checkbox" name="ConVariantes" checked="@conVariantes" /><span>Tiene variantes, como talla o color</span></label>
+            <div class="fila-campos" data-si="ConVariantes=true">
+                <label class="campo"><span>Primera opción, por ejemplo Talla</span><input asp-for="Opcion1" maxlength="30" required /></label>
+                <label class="campo"><span>Segunda, si la hay</span><input asp-for="Opcion2" maxlength="30" /></label>
+            </div>
+        }
+        <div class="variantes" data-variantes>
+            @for (var i = 0; i < Model.Variantes.Count; i++) { <partial name="_Variante" model="(Model.Variantes[i], i.ToString())" /> }
+        </div>
+        @if (n.UsaVariantes || conVariantes) { <div data-si="ConVariantes=true"><button type="button" class="sec" data-otra-variante>Agregar otra variante</button></div> }
+        <div><button class="boton">Guardar producto</button></div>
+    </div>
+    <aside class="form">
+        @if (Model.ImagenUrl != null) { <div class="foto grande-foto"><img src="@Model.ImagenUrl" alt="Imagen actual" /></div> }
+        <label class="campo"><span>Foto en JPG, PNG o WebP, máximo 5 MB</span><input asp-for="Imagen" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+        <label class="campo"><span>Impuesto incluido en el precio</span><select asp-for="Impuesto">@foreach (var i in Enum.GetValues<Impuesto>()) { <option value="@i">@i.Texto()</option> }</select></label>
+        @if (n.UsaMedida || Model.Medida != "")
+        {
+            <label class="campo"><span>Se vende por</span><select asp-for="Medida"><option value="">Unidad</option><option value="kg">Kilogramo</option><option value="L">Litro</option><option value="m">Metro</option></select></label>
+            <label class="campo" data-si="Medida=kg,L,m"><span>Cuánto suma cada toque</span><input name="Paso" type="number" min="0.001" step="0.001" value="@Model.Paso.ToString("0.###")" /></label>
+        }
+        @if (n.UsaVencimientos || Model.UsaLotes) { <label class="op"><input asp-for="UsaLotes" type="checkbox" /><span>Controlar vencimiento</span></label> }
+        @if (n.UsaSeriales || Model.UsaSerial) { <label class="op"><input asp-for="UsaSerial" type="checkbox" /><span>Cada unidad tiene serial</span></label> }
+        @if (n.UsaGarantia || Model.GarantiaMeses > 0) { <label class="campo"><span>Garantía en meses</span><input asp-for="GarantiaMeses" type="number" min="0" max="120" /><span asp-validation-for="GarantiaMeses"></span></label> }
+        <label class="op"><input asp-for="Activo" type="checkbox" /><span>Mostrar y vender</span></label>
+    </aside>
+</form>
+<template id="plantilla-variante"><partial name="_Variante" model='(new VarianteForm(), "__i__")' /></template>

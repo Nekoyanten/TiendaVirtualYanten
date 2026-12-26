@@ -1,0 +1,11 @@
+@model List<Pedido>
+@{ Layout = "_Tienda"; ViewData["Title"] = "Mis pedidos"; }
+<div class="cab"><h1>Mis pedidos</h1></div>
+@if (Model.Count == 0) { <p class="vacio">Aquí verás los pedidos que hagas con tu cuenta. <a href="/@Actual.Negocio!.Enlace">Ver productos</a></p> }
+<ul class="lista-lineas">
+    @foreach (var p in Model)
+    {
+        <li><span><a href="/@Actual.Negocio!.Enlace/pedido/@p.Codigo">Pedido @p.Numero</a><br /><span class="suave">@Formato.Dia(p.CreadoEn), @p.Texto().ToLower()</span></span><b>@Formato.Pesos(p.Total)</b>
+            <form asp-action="Repetir" asp-route-negocio="@Actual.Negocio!.Enlace" method="post"><input type="hidden" name="id" value="@p.Id" /><button class="sec">Repetir pedido</button></form></li>
+    }
+</ul>

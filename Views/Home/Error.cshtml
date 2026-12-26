@@ -1,0 +1,13 @@
+@model int
+@{
+    var (titulo, texto) = Model switch
+    {
+        404 => ("No encontramos esta página", "Revisa la dirección o vuelve al inicio."),
+        403 => ("No tienes permiso", "Pide al dueño del negocio que cambie tu rol si necesitas entrar aquí."),
+        429 => ("Demasiados intentos", "Espera un minuto y vuelve a intentar."),
+        400 => ("El formulario venció", "Vuelve atrás, recarga la página e intenta otra vez."),
+        _ => ("Algo falló", "No se guardó el cambio. Intenta otra vez en un momento.")
+    };
+    ViewData["Title"] = titulo;
+}
+<section class="intro"><h1>@titulo</h1><p>@texto</p><div><a class="boton" href="/">Ir al inicio</a></div></section>

@@ -1,0 +1,31 @@
+@model InventarioVista
+@{ ViewData["Title"] = "Inventario"; var n = Actual.Negocio!; var pronto = Formato.Hoy.AddDays(15); }
+<div class="cab"><h1>Inventario</h1><div class="acciones"><a class="sec" asp-action="Proveedores">Proveedores</a><a class="boton" asp-action="Mover">Registrar movimiento</a></div></div>
+<div class="filtros">
+    <form method="get" role="search"><input type="hidden" name="filtro" value="@Model.Filtro" /><input type="search" name="q" value="@Model.Q" placeholder="Buscar por nombre o código" aria-label="Buscar por nombre o código" data-busqueda /></form>
+    <nav class="cats" aria-label="Filtros" data-zona="filtros">
+        @foreach (var (f, t, ver) in new[] { ("todos", "Todo", true), ("bajo", "Por agotarse", true), ("vence", "Por vencer", n.UsaVencimientos) })
+        {
+            if (ver) { <a asp-action="Index" asp-route-filtro="@f" asp-route-q="@Model.Q" aria-current="@(Model.Filtro == f ? "true" : null)">@t</a> }
+        }
+    </nav>
+</div>
+<div data-zona="lista">
+@if (Model.Variantes.Count == 0) { <p class="vacio">No hay productos en esta vista. Cambia el filtro o la búsqueda.</p> }
+else
+{
+    <div class="tabla"><table>
+        <thead><tr><th>Producto</th><th class="n">En bodega</th><th class="n">Apartado</th><th class="n">Disponible</th><th class="n">Costo promedio</th><th>Estado</th><th><span class="oculto">Acción</span></th></tr></thead>
+        <tbody>@foreach (var v in Model.Variantes)
+        {
+            var m = v.Producto!.Medida; var hayFecha = Model.Vence.TryGetValue(v.Id, out var f);
+            <tr><th scope="row"><a asp-action="Movimientos" asp-route-variante="@v.Id">@v.NombreCompleto</a>@if (v.Codigo != null) { <small>@v.Codigo</small> }@if (hayFecha) { <small>Primer vencimiento @Formato.Dia(f)</small> }@if (v.Producto.UsaSerial) { <small>@Model.Seriales.GetValueOrDefault(v.Id) seriales</small> }</th>
+                <td class="n" data-l="En bodega">@Formato.Cantidad(v.Existencias, m)</td><td class="n" data-l="Apartado">@Formato.Cantidad(v.Reservado, m)</td><td class="n" data-l="Disponible">@Formato.Cantidad(v.Disponible, m)</td>
+                <td class="n" data-l="Costo promedio">@Formato.Pesos(Math.Round(v.Costo, 2))</td>
+                <td data-l="Estado" class="est">@if (v.Disponible <= 0) { <span class="mal">✕ Agotado</span> } else if (hayFecha && f < Formato.Hoy) { <span class="mal">✕ Hay vencidos</span> } else if (hayFecha && f <= pronto) { <span class="ojo">! Por vencer</span> } else if (v.Disponible <= v.StockMinimo) { <span class="ojo">! Queda poco</span> } else { <span class="bien">✓ Bien</span> }</td>
+                <td data-l="Acción"><a class="sec" asp-action="Mover" asp-route-variante="@v.Id">Mover<span class="oculto"> @v.NombreCompleto</span></a></td></tr>
+        }</tbody>
+    </table></div>
+}
+</div>
+<section class="aparte"><div class="cab"><h2>Últimos movimientos</h2><a asp-action="Movimientos">Ver todos</a></div><partial name="_Movimientos" model="Model.Ultimos" /></section>

@@ -1,0 +1,12 @@
+@model RegistroForm
+@{ ViewData["Title"] = "Crear cuenta"; }
+<div class="cab"><h1>Crear cuenta</h1></div>
+<form asp-action="Registro" method="post" class="form corto">
+    <div asp-validation-summary="ModelOnly" role="alert"></div>
+    <input type="hidden" asp-for="Volver" />
+    <label class="campo"><span>Nombre</span><input asp-for="Nombre" autocomplete="name" required /><span asp-validation-for="Nombre"></span></label>
+    <label class="campo"><span>Correo</span><input asp-for="Correo" type="email" autocomplete="username" required /><span asp-validation-for="Correo"></span></label>
+    <label class="campo"><span>Contraseña, mínimo 10 caracteres</span><input asp-for="Clave" type="password" autocomplete="new-password" minlength="10" required /><span asp-validation-for="Clave"></span></label>
+    <div><button class="boton">Crear cuenta</button></div>
+    <p class="suave">Al crearla aceptas la <a href="/privacidad">política de privacidad</a>.</p>
+</form>

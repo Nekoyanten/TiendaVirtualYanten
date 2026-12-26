@@ -1,0 +1,13 @@
+@model List<Turno>
+@{ ViewData["Title"] = "Turnos de caja"; }
+<div class="cab"><h1>Turnos de caja</h1><a class="sec" asp-action="Index">Volver a la caja</a></div>
+@if (Model.Count == 0) { <p class="vacio">Aún no se ha abierto ningún turno.</p> }
+<div class="tabla"><table>
+    <thead><tr><th>Turno</th><th>Abrió</th><th>Cerró</th><th class="n">Esperado</th><th class="n">Contado</th><th class="n">Diferencia</th></tr></thead>
+    <tbody>@foreach (var t in Model)
+    {
+        <tr><th scope="row"><a asp-action="Turno" asp-route-id="@t.Id">@t.Usuario!.Nombre</a></th><td data-l="Abrió">@Formato.Momento(t.AbiertoEn)</td><td data-l="Cerró">@(t.CerradoEn is { } c ? Formato.Momento(c) : "Abierto")</td>
+            <td class="n" data-l="Esperado">@(t.Esperado is { } e ? Formato.Pesos(e) : "")</td><td class="n" data-l="Contado">@(t.Contado is { } k ? Formato.Pesos(k) : "")</td>
+            <td class="n" data-l="Diferencia">@if (t.CerradoEn != null) { var x = t.Contado!.Value - t.Esperado!.Value; <span class="@(x == 0 ? "bien" : "mal")">@(x == 0 ? "✓ Cuadró" : Formato.Pesos(x))</span> }</td></tr>
+    }</tbody>
+</table></div>

@@ -1,0 +1,10 @@
+@model TiendaVista
+<div data-zona="barra">
+    @if (Model.Carrito.Count > 0)
+    {
+        <div class="barra"><div>
+            <span><strong>@Formato.Pesos(Model.Total)</strong><span class="suave">@Model.Carrito.Count @(Model.Carrito.Count == 1 ? "producto" : "productos")</span></span>
+            <a class="boton" href="/@Actual.Negocio!.Enlace/datos">Pedir</a>
+        </div></div>
+    }
+</div>

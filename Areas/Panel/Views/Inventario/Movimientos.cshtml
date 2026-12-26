@@ -1,0 +1,4 @@
+@model List<Movimiento>
+@{ ViewData["Title"] = "Movimientos"; var v = (Variante?)ViewBag.Variante; }
+<div class="cab"><div><h1>@(v?.NombreCompleto ?? "Movimientos")</h1><p class="suave">@(v != null ? $"Hay {Formato.Cantidad(v.Existencias, v.Producto!.Medida)} en bodega. " : "")Se muestran los últimos 200.</p></div><a class="sec" asp-action="Index">Volver a inventario</a></div>
+<partial name="_Movimientos" />

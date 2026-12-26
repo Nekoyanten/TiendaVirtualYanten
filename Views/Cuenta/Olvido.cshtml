@@ -1,0 +1,6 @@
+@{ ViewData["Title"] = "Recuperar contraseña"; }
+<div class="cab"><h1>Recuperar contraseña</h1></div>
+<form asp-action="Olvido" method="post" class="form corto">
+    <label class="campo"><span>Correo de tu cuenta</span><input name="correoCuenta" type="email" autocomplete="username" required /></label>
+    <div><button class="boton">Enviar enlace</button></div>
+</form>

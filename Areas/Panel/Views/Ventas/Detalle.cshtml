@@ -1,0 +1,48 @@
+@model Venta
+@{
+    ViewData["Title"] = $"Venta {Model.Numero}"; var n = Actual.Negocio!; var dueno = Actual.Rol == Rol.Dueno;
+    var url = $"{Context.Request.Scheme}://{Context.Request.Host}/{n.Enlace}/comprobante/{Model.Codigo}";
+    var pendientes = Model.Lineas.Where(l => l.Cantidad > l.CantidadDevuelta).ToList(); var cambio = Model.Pagos.Sum(p => p.Recibido - p.Valor);
+    var editable = !Model.Anulada && (pendientes.Count > 0 || Model.Domicilio > Model.DomicilioDevuelto);
+}
+<div class="cab no-imprimir"><div><h1>@(ViewBag.Nueva ? "Venta registrada" : $"Venta {Model.Numero}")</h1>
+    @if (ViewBag.Nueva && cambio > 0) { <p class="grande">Cambio @Formato.Pesos(cambio)</p> } @if (Model.Anulada) { <p class="mal">✕ Anulada</p> }</div>
+    <div class="acciones"><a class="boton" asp-controller="Caja" asp-action="Index" asp-route-id="" autofocus="@((bool)ViewBag.Nueva)">Nueva venta</a><button class="sec" data-imprimir>Imprimir</button>
+        <a class="sec" href="https://wa.me/@(Model.Cliente?.Celular is { Length: 10 } cel ? "57" + cel : "")?text=@Uri.EscapeDataString($"Tu comprobante de {n.Nombre}: {url}")" target="_blank" rel="noopener">Enviar por WhatsApp</a></div></div>
+<partial name="_Recibo" />
+<div class="no-imprimir">
+@if (Model.Devoluciones.Count > 0)
+{
+    <h2 class="aparte">Devoluciones</h2>
+    <ul class="lista-lineas">@foreach (var d in Model.Devoluciones) { <li><span>@(d.EsAnulacion ? "Anulación" : "Devolución") @d.Numero: @d.Motivo<br /><span class="suave">@Formato.Momento(d.Fecha)</span></span><b>@Formato.Pesos(-d.Total)</b></li> }</ul>
+}
+@if (editable && dueno)
+{
+    <details class="aparte"><summary>Registrar una devolución</summary>
+        <form asp-action="Devolver" asp-route-id="@Model.Id" method="post" class="form">
+            <ul class="lista-lineas">
+            @for (var i = 0; i < pendientes.Count; i++)
+            {
+                var l = pendientes[i]; var queda = l.Cantidad - l.CantidadDevuelta;
+                <li><span>@l.Descripcion<br /><span class="suave">Se pueden devolver @Formato.Cantidad(queda, l.Medida)</span></span>
+                    <input type="hidden" name="lineas[@i].LineaId" value="@l.Id" />
+                    @if (l.Seriales.Count > 0) { foreach (var s in l.Seriales.Where(s => s.VentaLineaId == l.Id)) { <label class="op"><input type="checkbox" name="lineas[@i].Seriales" value="@s.Serial" /><span>@s.Serial</span></label> } }
+                    else { <label class="campo"><span>Cantidad</span><input type="number" name="lineas[@i].Cantidad" min="0" max="@queda.ToString("0.###")" step="@(l.Medida == "" ? "1" : "0.001")" value="0" /></label> }
+                    <label class="op"><input type="checkbox" name="lineas[@i].Danado" value="true" /><span>Está dañado, no vuelve al inventario</span></label></li>
+            }
+            </ul>
+            @if (Model.Domicilio > Model.DomicilioDevuelto) { <label class="op"><input type="checkbox" name="domicilio" value="true" /><span>Devolver también el domicilio</span></label> }
+            <div class="fila-campos">
+                <label class="campo"><span>Devolver el dinero en</span><select name="medio">@foreach (var m in Enum.GetValues<MedioPago>()) { <option value="@m">@m</option> }</select></label>
+                <label class="campo"><span>Motivo</span><input name="motivo" maxlength="200" required /></label>
+            </div>
+            <div><button class="boton">Registrar devolución</button></div>
+        </form></details>
+}
+@if (editable && Model.Devoluciones.Count == 0)
+{
+    <details><summary>Anular toda la venta</summary>
+        <form asp-action="Anular" asp-route-id="@Model.Id" method="post" class="linea-form" data-confirmar="¿Anular la venta @Model.Numero? Los productos vuelven al inventario.">
+            <label class="campo"><span>Motivo</span><input name="motivo" maxlength="200" required /></label><button class="sec">Anular venta</button></form></details>
+}
+</div>

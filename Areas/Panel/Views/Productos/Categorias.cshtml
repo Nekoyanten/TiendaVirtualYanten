@@ -1,0 +1,12 @@
+@model List<(Categoria C, int N)>
+@{ ViewData["Title"] = "Categorías"; }
+<div class="cab"><h1>Categorías</h1><a class="sec" asp-action="Index">Volver a productos</a></div>
+<form asp-action="Categoria" asp-route-id="0" method="post" class="linea-form corto"><label class="campo"><span>Nueva categoría</span><input name="nombre" maxlength="60" required /></label><button class="boton">Agregar</button></form>
+<ul class="lista-lineas junto">
+    @foreach (var (c, cuantos) in Model)
+    {
+        <li><form asp-action="Categoria" asp-route-id="@c.Id" method="post" class="linea-form"><label class="campo"><span class="oculto">Nombre</span><input name="nombre" value="@c.Nombre" maxlength="60" required /></label><button class="sec">Guardar</button></form>
+            <span class="suave">@cuantos @(cuantos == 1 ? "producto" : "productos")</span>
+            @if (cuantos == 0) { <form asp-action="BorrarCategoria" asp-route-id="@c.Id" method="post" data-confirmar="¿Borrar la categoría @c.Nombre?"><button class="sec">Borrar</button></form> }</li>
+    }
+</ul>

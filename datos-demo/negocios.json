@@ -1,0 +1,41 @@
+[
+  {
+    "nombre": "Tienda Laura", "enlace": "tienda-laura", "tipo": "Barrio", "acento": "turquesa", "claro": false,
+    "anuncio": "Domicilio en el barrio por $3.000", "instagram": "tiendalaurademo",
+    "lema": "Mercado del barrio, de 7 a. m. a 8 p. m.", "domicilio": 3000,
+    "productos": [
+      { "nombre": "Arroz 500 g", "categoria": "Despensa", "dibujo": "bolsa", "impuesto": "Excluido", "variantes": [["", 2800, 1900, 142, 20, "770001"]] },
+      { "nombre": "Leche entera 1 L", "categoria": "Lácteos", "dibujo": "leche", "impuesto": "Exento", "vence": 5, "variantes": [["", 4500, 3500, 96, 90, "770002"]] },
+      { "nombre": "Queso campesino", "categoria": "Lácteos", "dibujo": "queso", "impuesto": "Iva5", "medida": "kg", "paso": 0.25, "vence": 18, "variantes": [["", 28900, 21000, 22.5, 4, "770003"]] },
+      { "nombre": "Tomate chonto", "categoria": "Frutas y verduras", "dibujo": "fruta", "impuesto": "Excluido", "medida": "kg", "paso": 0.25, "variantes": [["", 4200, 2600, 60, 8, "770004"]] },
+      { "nombre": "Aceite de girasol 900 ml", "categoria": "Despensa", "dibujo": "botella", "impuesto": "Iva19", "vence": 240, "variantes": [["", 11900, 8900, 45, 8, "770005"]] },
+      { "nombre": "Jabón de barra", "categoria": "Aseo", "dibujo": "jabon", "impuesto": "Iva19", "variantes": [["", 2600, 1700, 0, 8, "770006"]] },
+      { "nombre": "Gaseosa 1,5 L", "categoria": "Bebidas", "dibujo": "botella", "impuesto": "Iva19", "vence": 130, "variantes": [["", 6200, 4300, 110, 12, "770007"]] },
+      { "nombre": "Café molido 250 g", "categoria": "Despensa", "dibujo": "bolsa", "impuesto": "Iva5", "vence": 320, "variantes": [["", 12800, 9400, 64, 8, "770008"]] }
+    ]
+  },
+  {
+    "nombre": "Hilo Demo", "enlace": "hilo-demo", "tipo": "Ropa", "acento": "lavanda", "claro": true,
+    "fondo": "#f6efe6", "vista": "cuadricula", "esquinas": "redondas", "anuncio": "Cambios gratis durante 30 días",
+    "lema": "Ropa cómoda para todos los días", "domicilio": 9000,
+    "productos": [
+      { "nombre": "Camiseta básica", "categoria": "Camisetas", "dibujo": "camiseta", "impuesto": "Iva19", "opcion": "Talla", "variantes": [["S", 35000, 17000, 26, 5, "880101"], ["M", 35000, 17000, 32, 5, "880102"], ["L", 35000, 17000, 28, 5, "880103"], ["XL", 35000, 17000, 0, 3, "880104"]] },
+      { "nombre": "Camiseta manga larga", "categoria": "Camisetas", "dibujo": "camiseta", "impuesto": "Iva19", "opcion": "Talla", "variantes": [["S", 48000, 25000, 15, 3, "880201"], ["M", 48000, 25000, 17, 3, "880202"], ["L", 48000, 25000, 14, 3, "880203"]] },
+      { "nombre": "Jean recto", "categoria": "Pantalones", "dibujo": "pantalon", "impuesto": "Iva19", "opcion": "Talla", "variantes": [["28", 98000, 52000, 13, 2, "880301"], ["30", 98000, 52000, 15, 2, "880302"], ["32", 98000, 52000, 12, 2, "880303"], ["34", 98000, 52000, 14, 2, "880304"]] },
+      { "nombre": "Tenis blancos", "categoria": "Calzado", "dibujo": "zapato", "impuesto": "Iva19", "opcion": "Talla", "variantes": [["37", 129000, 74000, 12, 2, "880501"], ["38", 129000, 74000, 13, 2, "880502"], ["39", 129000, 74000, 0, 2, "880503"], ["40", 129000, 74000, 12, 2, "880504"]] },
+      { "nombre": "Gorra lisa", "categoria": "Accesorios", "dibujo": "gorra", "impuesto": "Iva19", "variantes": [["", 32000, 14000, 42, 6, "880601"]] }
+    ]
+  },
+  {
+    "nombre": "Nodo Demo", "enlace": "nodo-demo", "tipo": "Tecnologia", "acento": "azul", "claro": false,
+    "fondo": "#0d1220", "fuente": "moderna", "esquinas": "rectas", "anuncio": "Todos los equipos con garantía",
+    "lema": "Accesorios y equipos con garantía", "domicilio": 12000,
+    "productos": [
+      { "nombre": "Audífonos inalámbricos", "categoria": "Audio", "dibujo": "audifono", "impuesto": "Iva19", "garantia": 12, "serial": "AU", "variantes": [["", 159000, 98000, 24, 4, "990001"]] },
+      { "nombre": "Celular 128 GB", "categoria": "Celulares", "dibujo": "celular", "impuesto": "Iva19", "garantia": 12, "serial": "CE", "variantes": [["", 899000, 690000, 18, 3, "990002"]] },
+      { "nombre": "Cable USB-C 1 m", "categoria": "Accesorios", "dibujo": "cable", "impuesto": "Iva19", "garantia": 3, "variantes": [["", 18000, 7000, 95, 12, "990003"]] },
+      { "nombre": "Teclado mecánico", "categoria": "Accesorios", "dibujo": "teclado", "impuesto": "Iva19", "garantia": 6, "serial": "TE", "variantes": [["", 214000, 131000, 20, 3, "990004"]] },
+      { "nombre": "Cargador 30 W", "categoria": "Accesorios", "dibujo": "cable", "impuesto": "Iva19", "garantia": 6, "variantes": [["", 64000, 33000, 0, 5, "990005"]] }
+    ]
+  }
+]

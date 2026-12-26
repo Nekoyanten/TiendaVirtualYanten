@@ -1,0 +1,4 @@
+@model Venta
+@{ Layout = "_Tienda"; ViewData["Title"] = "Comprobante " + Model.Numero; }
+<partial name="_Recibo" />
+<p class="no-imprimir junto"><button class="sec" data-imprimir>Imprimir</button></p>

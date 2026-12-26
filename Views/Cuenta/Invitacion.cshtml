@@ -1,0 +1,7 @@
+@model (Invitacion Invitacion, string Token)
+@{ ViewData["Title"] = "Invitación"; }
+<section class="intro">
+    <h1>Te invitaron a trabajar en un negocio</h1>
+    <p>Entrarás como @Model.Invitacion.Rol.Texto() con la cuenta @Model.Invitacion.Correo.</p>
+    <form asp-antiforgery="true" method="post" action="/cuenta/invitacion/@Model.Token"><button class="boton">Aceptar invitación</button></form>
+</section>

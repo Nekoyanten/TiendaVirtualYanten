@@ -1,0 +1,16 @@
+@model List<Pedido>
+@{ ViewData["Title"] = "Pedidos"; string filtro = ViewBag.Filtro; }
+<div class="cab"><h1>Pedidos</h1><nav class="cats" aria-label="Filtros"><a asp-action="Index" asp-route-filtro="abiertos" aria-current="@(filtro == "abiertos" ? "true" : null)">Por atender</a><a asp-action="Index" asp-route-filtro="cerrados" aria-current="@(filtro != "abiertos" ? "true" : null)">Terminados</a></nav></div>
+@if (Model.Count == 0) { <p class="vacio">@(filtro == "abiertos" ? "No hay pedidos por atender. Comparte el enlace de tu tienda para recibir el próximo." : "Aún no hay pedidos terminados.")</p> }
+else
+{
+    <div class="tabla"><table>
+        <thead><tr><th>Pedido</th><th>Estado</th><th>Entrega</th><th>Pago</th><th class="n">Total</th></tr></thead>
+        <tbody>@foreach (var p in Model)
+        {
+            <tr><th scope="row"><a asp-action="Detalle" asp-route-id="@p.Id">Pedido @p.Numero, @p.Cliente!.Nombre</a><small>@Formato.Momento(p.CreadoEn), @p.Lineas.Count @(p.Lineas.Count == 1 ? "producto" : "productos")</small></th>
+                <td data-l="Estado"><span class="@(p.Estado == EstadoPedido.Nuevo ? "ojo" : p.Estado == EstadoPedido.Cancelado ? "mal" : "")">@(p.Estado == EstadoPedido.Nuevo ? "! " : p.Estado == EstadoPedido.Cancelado ? "✕ " : "")@p.Texto()</span></td>
+                <td data-l="Entrega">@(p.EsDomicilio ? "Domicilio" : "Recoge")</td><td data-l="Pago">@p.Medio, @(p.Pagado ? "pagado" : "pendiente")</td><td class="n" data-l="Total">@Formato.Pesos(p.Total)</td></tr>
+        }</tbody>
+    </table></div>
+}

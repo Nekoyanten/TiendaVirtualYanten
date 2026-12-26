@@ -1,0 +1,23 @@
+@model TiendaVista
+@{
+    Layout = "_Tienda"; ViewData["Main"] = "con-barra";
+    var p = Model.Productos[0]; ViewData["Title"] = p.Nombre;
+}
+<p><a class="enlace" href="/@Actual.Negocio!.Enlace">Volver a los productos</a></p>
+<div class="mitades">
+    <div class="foto grande-foto">@if (p.ImagenUrl != null) { <img src="@p.ImagenUrl" alt="@p.Nombre" /> } else { @p.Nombre[..1] }</div>
+    <div class="form" data-zona="detalle">
+        <h1>@p.Nombre</h1>
+        @if (p.Descripcion != "") { <p>@p.Descripcion</p> }
+        @if (p.GarantiaMeses > 0) { <p class="suave">Garantía de @p.GarantiaMeses meses</p> }
+        <ul class="lista-lineas">
+            @foreach (var v in p.Variantes)
+            {
+                v.Producto = p;
+                <li><span>@(v.Valores == "" ? "" : v.Valores + ", ")<span class="precio">@Formato.Pesos(v.Precio)</span>@(p.Medida != "" ? " por " + p.Medida : "")</span>
+                    <partial name="_Cantidad" model="(v, Model.Carrito.GetValueOrDefault(v.Id), Model.Disponibles[v.Id], false)" /></li>
+            }
+        </ul>
+    </div>
+</div>
+<partial name="_Barra" />

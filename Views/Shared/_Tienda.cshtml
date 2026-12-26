@@ -1,0 +1,35 @@
+@{ var n = Actual.Negocio!; var estilo = Apariencia.Calcular(n); }
+<!DOCTYPE html>
+<html lang="es" data-fuente="@n.Fuente" data-esquinas="@n.Esquinas" data-vista="@n.Vista">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] | @n.Nombre</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/css/tienda.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/@n.Enlace/estilo.css?v=@estilo.Version" />
+    <meta name="theme-color" content="@estilo.Colores["profundo"]" />
+</head>
+<body>
+    @if (n.Anuncio != "") { <p class="anuncio no-imprimir">@n.Anuncio</p> }
+    <header class="barra-sup no-imprimir">
+        <a class="marca" href="/@n.Enlace">@if (n.LogoUrl != null) { <img src="@n.LogoUrl" alt="" /> }@n.Nombre</a>
+        <nav class="menu" aria-label="Tu cuenta">
+            @if (User.Identity?.IsAuthenticated == true) { <a href="/@n.Enlace/mis-pedidos">Mis pedidos</a> }
+            else { <a href="/cuenta/entrar?volver=/@n.Enlace">Entrar</a> }
+        </nav>
+    </header>
+    <main class="@ViewData["Main"]">
+        <div data-zona="mensajes" aria-live="polite"><partial name="_Mensajes" /></div>
+        @RenderBody()
+    </main>
+    <footer class="pie no-imprimir">
+        <span>@n.Nombre@(n.Direccion != "" ? ", " + n.Direccion : "")@(n.Horario != "" ? ". " + n.Horario : "")
+            @if (n.WhatsApp != "") { <a href="https://wa.me/57@(n.WhatsApp)" rel="noopener">Escribir por WhatsApp</a> }
+            @if (n.Instagram != "") { <a href="https://www.instagram.com/@(n.Instagram)" rel="noopener">Instagram</a> }
+            @if (n.Facebook != "") { <a href="https://www.facebook.com/@(n.Facebook)" rel="noopener">Facebook</a> }</span>
+        <a href="/privacidad">Privacidad</a>
+    </footer>
+    <script src="~/js/tienda.js" asp-append-version="true" defer></script>
+</body>
+</html>

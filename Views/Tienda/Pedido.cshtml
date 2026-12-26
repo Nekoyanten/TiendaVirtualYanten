@@ -1,0 +1,27 @@
+@model Pedido
+@{ Layout = "_Tienda"; var n = Actual.Negocio!; ViewData["Title"] = "Pedido " + Model.Numero; var cancelado = Model.Estado == EstadoPedido.Cancelado; }
+<div class="cab"><div>
+    <h1>@(cancelado ? $"Pedido {Model.Numero} cancelado" : Model.Estado == EstadoPedido.Nuevo ? $"Pedido {Model.Numero} recibido" : $"Pedido {Model.Numero}")</h1>
+    <p class="suave">@(cancelado ? Model.MotivoCancelacion : $"{n.Nombre} apartó tus productos. Guarda esta página para ver el avance.")</p>
+</div></div>
+<div class="dos">
+    <div>
+        @if (!cancelado)
+        {
+            <ul class="pasos">
+                @foreach (var (e, texto) in new[] { (EstadoPedido.Nuevo, "Recibido"), (EstadoPedido.Confirmado, "Confirmado por la tienda"), (EstadoPedido.Listo, Model.EsDomicilio ? "En camino" : "Listo para recoger"), (EstadoPedido.Entregado, "Entregado") })
+                {
+                    <li class="@(Model.Estado >= e ? "ya" : "")" aria-current="@(Model.Estado == e ? "step" : null)">@texto</li>
+                }
+            </ul>
+            @if (Model.Medio == MedioPago.Transferencia && !Model.Pagado) { <div class="nota aviso"><strong>Transfiere @Formato.Pesos(Model.Total)</strong><br />@n.DatosTransferencia<br /><span class="suave">Escribe a la tienda con tu número de pedido y el soporte del pago.</span></div> }
+        }
+        <div class="acciones">
+            <a class="boton" href="/@n.Enlace">Volver a la tienda</a>
+            @if (n.WhatsApp != "") { <a class="sec" href="https://wa.me/57@(n.WhatsApp)?text=@Uri.EscapeDataString($"Hola, escribo por el pedido {Model.Numero}.")" rel="noopener">Escribir por WhatsApp</a> }
+            @if (ViewBag.Venta is string codigo) { <a class="sec" href="/@n.Enlace/comprobante/@codigo">Ver comprobante</a> }
+        </div>
+    </div>
+    <aside class="panel"><h2>Resumen</h2><div class="junto"><partial name="_Resumen" /></div>
+        <p class="suave junto">@Model.Medio, @(Model.Pagado ? "pago recibido" : "pago pendiente"). @(Model.EsDomicilio ? "Entrega a domicilio." : "Recoges en la tienda.")</p></aside>
+</div>

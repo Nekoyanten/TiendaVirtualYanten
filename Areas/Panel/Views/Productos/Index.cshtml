@@ -1,0 +1,19 @@
+@model List<Producto>
+@{ ViewData["Title"] = "Productos"; }
+<div class="cab"><h1>Productos</h1><div class="acciones"><a class="sec" asp-action="Categorias">Categorías</a><a class="boton" asp-action="Editar">Nuevo producto</a></div></div>
+<form method="get" role="search" class="linea-form"><label class="campo"><span>Buscar por nombre</span><input type="search" name="q" value="@Context.Request.Query["q"]" /></label><button class="sec">Buscar</button></form>
+@if (Model.Count == 0) { <p class="vacio">No hay productos aquí. Crea el primero con su nombre, categoría y precio.</p> }
+else
+{
+    <div class="tabla junto"><table>
+        <thead><tr><th>Producto</th><th>Categoría</th><th class="n">Precio</th><th class="n">Disponible</th><th>Estado</th></tr></thead>
+        <tbody>@foreach (var p in Model)
+        {
+            var precios = p.Variantes.Select(v => v.Precio).Distinct().Order().ToList();
+            <tr><th scope="row"><a asp-action="Editar" asp-route-id="@p.Id">@p.Nombre</a>@if (p.Variantes.Count > 1) { <small>@p.Variantes.Count variantes</small> }</th>
+                <td data-l="Categoría">@p.Categoria!.Nombre</td><td class="n" data-l="Precio">@(precios.Count > 1 ? "Desde " : "")@Formato.Pesos(precios[0])</td>
+                <td class="n" data-l="Disponible">@Formato.Cantidad(p.Variantes.Sum(v => v.Disponible), p.Medida)</td>
+                <td data-l="Estado">@if (p.Activo) { <span class="bien">✓ Activo</span> } else { <span class="suave">Oculto</span> }</td></tr>
+        }</tbody>
+    </table></div>
+}

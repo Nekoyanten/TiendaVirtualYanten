@@ -1,0 +1,8 @@
+<div class="form">
+    <div class="fila-campos">
+        <label class="campo"><span>Documento</span><select id="tipo-doc">@foreach (var (c, t) in Documentos.Tipos) { <option value="@c">@t</option> }</select></label>
+        <label class="campo"><span>Número</span><input id="doc" maxlength="20" autocomplete="off" /></label>
+    </div>
+    <label class="campo"><span>Nombre o razón social</span><input id="nombre-doc" maxlength="100" autocomplete="off" /></label>
+    <label class="campo"><span>Correo</span><input id="correo-doc" type="email" autocomplete="off" /></label>
+</div>

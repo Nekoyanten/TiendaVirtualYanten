@@ -1,0 +1,11 @@
+@model EntrarForm
+@{ ViewData["Title"] = "Entrar"; }
+<div class="cab"><h1>Entrar</h1></div>
+<form asp-action="Entrar" method="post" class="form corto">
+    <div asp-validation-summary="ModelOnly" role="alert"></div>
+    <input type="hidden" asp-for="Volver" />
+    <label class="campo"><span>Correo</span><input asp-for="Correo" type="email" autocomplete="username" required /><span asp-validation-for="Correo"></span></label>
+    <label class="campo"><span>Contraseña</span><input asp-for="Clave" type="password" autocomplete="current-password" required /><span asp-validation-for="Clave"></span></label>
+    <div class="acciones"><button class="boton">Entrar</button><a href="/cuenta/olvido">Olvidé mi contraseña</a></div>
+    <p>¿No tienes cuenta? <a asp-action="Registro" asp-route-volver="@(Model.Volver == "" ? null : Model.Volver)">Créala aquí</a>.</p>
+</form>

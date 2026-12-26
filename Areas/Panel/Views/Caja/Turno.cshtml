@@ -1,0 +1,20 @@
+@model (Turno T, ResumenTurno R)
+@{ ViewData["Title"] = "Turno"; var (t, r) = Model; var movs = (List<MovimientoCaja>)ViewBag.Movimientos; }
+<div class="cab"><div><h1>Turno de @t.Usuario!.Nombre</h1><p class="suave">@Formato.Momento(t.AbiertoEn) a @(t.CerradoEn is { } c ? Formato.Momento(c) : "ahora"). @ViewBag.Ventas ventas.</p></div>
+    <div class="acciones"><a class="sec" asp-action="Index" asp-route-id="">Ir a la caja</a>
+    @if (t.CerradoEn == null && Actual.Rol == Rol.Dueno) { <span class="suave">Lo cierra quien lo abrió.</span> }</div></div>
+<div class="panel corto">
+    <div class="fila"><span>Base inicial</span><span>@Formato.Pesos(r.Base)</span></div>
+    <div class="fila"><span>Ventas en efectivo</span><span>@Formato.Pesos(r.Ventas)</span></div>
+    <div class="fila"><span>Ingresos</span><span>@Formato.Pesos(r.Ingresos)</span></div>
+    <div class="fila"><span>Retiros</span><span>@Formato.Pesos(-r.Retiros)</span></div>
+    <div class="fila"><span>Devoluciones en efectivo</span><span>@Formato.Pesos(-r.Devoluciones)</span></div>
+    <div class="fila total"><span>Efectivo esperado</span><span>@Formato.Pesos(r.Esperado)</span></div>
+    @if (t.Contado is { } contado)
+    {
+        <div class="fila"><span>Efectivo contado</span><span>@Formato.Pesos(contado)</span></div>
+        <div class="fila"><span>Diferencia</span><span class="@(contado == r.Esperado ? "bien" : "mal")">@(contado == r.Esperado ? "✓ Cuadró" : Formato.Pesos(contado - r.Esperado))</span></div>
+        @if (t.MotivoDiferencia != "") { <p class="suave">@t.MotivoDiferencia</p> }
+    }
+</div>
+@if (movs.Count > 0) { <h2 class="aparte">Ingresos y retiros</h2><ul class="lista-lineas">@foreach (var m in movs) { <li><span>@m.Motivo<br /><span class="suave">@Formato.Momento(m.Fecha)</span></span><b>@Formato.Pesos(m.Valor)</b></li> }</ul> }

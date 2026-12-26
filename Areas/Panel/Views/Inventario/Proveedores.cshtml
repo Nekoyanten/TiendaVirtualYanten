@@ -1,0 +1,13 @@
+@model List<Proveedor>
+@{ ViewData["Title"] = "Proveedores"; }
+<div class="cab"><h1>Proveedores</h1><a class="sec" asp-action="Index">Volver a inventario</a></div>
+<ul class="lista-lineas">
+    @foreach (var p in Model.Prepend(new Proveedor()))
+    {
+        <li><form asp-action="Proveedor" asp-route-id="@p.Id" method="post" class="linea-form">
+            <label class="campo"><span>Nombre</span><input name="nombre" value="@p.Nombre" maxlength="100" required /></label>
+            <label class="campo"><span>Documento o NIT</span><input name="documento" value="@p.Documento" maxlength="20" /></label>
+            <label class="campo"><span>Teléfono</span><input name="telefono" value="@p.Telefono" maxlength="20" type="tel" /></label>
+            <button class="@(p.Id == 0 ? "boton" : "sec")">@(p.Id == 0 ? "Agregar" : "Guardar")</button></form></li>
+    }
+</ul>

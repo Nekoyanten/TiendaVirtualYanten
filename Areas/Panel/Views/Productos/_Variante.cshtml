@@ -1,0 +1,17 @@
+@model (VarianteForm V, string I)
+@{ var (v, i) = Model; var n = Actual.Negocio!; var pre = $"Variantes[{i}]."; }
+<div class="variante">
+    <input type="hidden" name="@(pre)Id" value="@v.Id" />
+    <div class="fila-campos">
+        @if (n.UsaVariantes || v.Valor1 != "")
+        {
+            <label class="campo" data-si="ConVariantes=true"><span>Primera opción</span><input name="@(pre)Valor1" value="@v.Valor1" maxlength="40" /></label>
+            <label class="campo" data-si="ConVariantes=true"><span>Segunda opción</span><input name="@(pre)Valor2" value="@v.Valor2" maxlength="40" /></label>
+        }
+        <label class="campo"><span>Precio con impuestos</span><input name="@(pre)Precio" type="number" min="1" step="1" value="@(v.Precio == 0 ? "" : v.Precio.ToString("0"))" required="@(i == "0" || v.Id != 0)" /></label>
+        @if (n.UsaCodigos || v.Codigo != "") { <label class="campo"><span>Código de barras</span><input name="@(pre)Codigo" value="@v.Codigo" maxlength="60" /></label> }
+        <label class="campo"><span>Avisar cuando queden</span><input name="@(pre)StockMinimo" type="number" min="0" step="0.001" value="@v.StockMinimo.ToString("0.###")" /></label>
+    </div>
+    @if (v.Id != 0) { <label class="op" data-si="ConVariantes=true"><input type="checkbox" name="@(pre)Activa" value="true" checked="@v.Activa" /><span>Vender esta variante</span><input type="hidden" name="@(pre)Activa" value="false" /></label> }
+    <input type="hidden" name="@(pre)Referencia" value="@v.Referencia" />
+</div>

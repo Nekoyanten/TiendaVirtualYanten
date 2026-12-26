@@ -1,0 +1,14 @@
+@model List<Negocio>
+@{ ViewData["Title"] = "Plataforma"; }
+<div class="cab"><div><h1>Negocios</h1><p class="suave">@Model.Count registrados. Aquí no se ven sus ventas ni sus clientes.</p></div></div>
+<div class="tabla"><table>
+    <thead><tr><th>Negocio</th><th>Tipo</th><th>Creado</th><th>Estado</th><th><span class="oculto">Acción</span></th></tr></thead>
+    <tbody>
+        @foreach (var n in Model)
+        {
+            <tr><th scope="row"><a href="/@n.Enlace">@n.Nombre</a><small>/@n.Enlace</small></th><td data-l="Tipo">@n.Tipo.Texto()</td><td data-l="Creado">@Formato.Dia(n.CreadoEn)</td>
+                <td data-l="Estado">@if (n.Suspendido) { <span class="mal">✕ Suspendido</span> } else if (n.Publicado) { <span class="bien">✓ Publicado</span> } else { <span class="suave">Sin publicar</span> }</td>
+                <td data-l="Acción"><form asp-antiforgery="true" method="post" action="/plataforma/@n.Id/suspender"><input type="hidden" name="suspender" value="@(n.Suspendido ? "false" : "true")" /><button class="sec">@(n.Suspendido ? "Reactivar" : "Suspender")</button></form></td></tr>
+        }
+    </tbody>
+</table></div>

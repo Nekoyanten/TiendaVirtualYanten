@@ -1,0 +1,4 @@
+@model Pedido
+@foreach (var l in Model.Lineas) { <div class="fila"><span>@Formato.Cantidad(l.Cantidad, l.Medida) @l.Descripcion</span><span>@Formato.Pesos(l.Total)</span></div> }
+@if (Model.Domicilio > 0) { <div class="fila"><span>Domicilio</span><span>@Formato.Pesos(Model.Domicilio)</span></div> }
+<div class="fila total"><span>Total</span><span>@Formato.Pesos(Model.Total)</span></div>

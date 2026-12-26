@@ -1,0 +1,9 @@
+@model RestablecerForm
+@{ ViewData["Title"] = "Nueva contraseña"; }
+<div class="cab"><h1>Nueva contraseña</h1></div>
+<form asp-action="Restablecer" method="post" class="form corto">
+    <div asp-validation-summary="ModelOnly" role="alert"></div>
+    <input type="hidden" asp-for="Correo" /><input type="hidden" asp-for="Token" />
+    <label class="campo"><span>Contraseña, mínimo 10 caracteres</span><input asp-for="Clave" type="password" autocomplete="new-password" minlength="10" required /><span asp-validation-for="Clave"></span></label>
+    <div><button class="boton">Cambiar contraseña</button></div>
+</form>

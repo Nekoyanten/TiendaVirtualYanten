@@ -1,0 +1,5 @@
+@model List<Auditoria>
+@{ ViewData["Title"] = "Registro de cambios"; }
+<div class="cab"><h1>Registro de cambios</h1><a class="sec" asp-action="Index">Volver a ajustes</a></div>
+@if (Model.Count == 0) { <p class="vacio">Aquí quedan los cambios de precio, roles, anulaciones y descuentos.</p> }
+<ul class="lista-lineas">@foreach (var a in Model) { <li><span><strong>@a.Accion</strong>@if (a.Detalle != "") { <br />@a.Detalle }</span><span class="suave">@a.Usuario?.Nombre, @Formato.Momento(a.Fecha)</span></li> }</ul>

@@ -1,0 +1,17 @@
+@model NegocioForm
+@{ ViewData["Title"] = "Crear negocio"; }
+<div class="cab"><h1>Crea tu negocio</h1></div>
+<form asp-action="Negocio" method="post" class="form corto">
+    <div asp-validation-summary="ModelOnly" role="alert"></div>
+    <label class="campo"><span>Nombre del negocio</span><input asp-for="Nombre" maxlength="60" required /><span asp-validation-for="Nombre"></span></label>
+    <label class="campo"><span>Enlace para tus clientes: @Context.Request.Host/</span><input asp-for="Enlace" data-enlace maxlength="40" autocapitalize="none" required /><span asp-validation-for="Enlace"></span></label>
+    <fieldset>
+        <legend>¿Qué vendes?</legend>
+        @foreach (var (t, texto) in new[] { (TipoNegocio.Ropa, "Activa tallas y colores"), (TipoNegocio.Barrio, "Activa códigos de barras, venta por peso y vencimientos"), (TipoNegocio.Tecnologia, "Activa códigos de barras, seriales y garantía"), (TipoNegocio.Otro, "Solo lo básico") })
+        {
+            <label class="op"><input type="radio" asp-for="Tipo" value="@t" /><span>@t.Texto()<br /><span class="suave">@texto</span></span></label>
+        }
+    </fieldset>
+    <p class="suave">Podrás cambiar esto después. El sistema entrega comprobantes de venta, no facturas electrónicas: confirma tus obligaciones con un contador.</p>
+    <div><button class="boton">Crear negocio</button></div>
+</form>

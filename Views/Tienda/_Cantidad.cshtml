@@ -1,0 +1,22 @@
+@model (Variante V, decimal Q, decimal Disponible, bool Talla)
+@{
+    var (v, q, d, talla) = Model;
+    var volver = Context.Request.Path + Context.Request.QueryString;
+}
+<form asp-action="Cambiar" asp-route-negocio="@Actual.Negocio!.Enlace" method="post" data-parcial>
+    <input type="hidden" name="id" value="@v.Id" /><input type="hidden" name="volver" value="@volver" />
+    @if (q > 0)
+    {
+        <span class="paso">
+            <button name="signo" value="-1" data-f="-1:@v.Id" aria-label="Quitar @v.NombreCompleto">−</button>
+            <output>@(talla ? v.Valores + " × " : "")@Formato.Cantidad(q)</output>
+            <button name="signo" value="1" data-f="1:@v.Id" aria-label="Agregar @v.NombreCompleto">+</button>
+        </span>
+    }
+    else if (talla)
+    {
+        <button class="talla" name="signo" value="1" data-f="1:@v.Id" disabled="@(d < v.Producto!.Paso)" aria-label="@(d < v.Producto.Paso ? "Agotado: " : "Agregar ")@v.NombreCompleto">@v.Valores</button>
+    }
+    else if (d < v.Producto!.Paso) { <span class="suave">Agotado</span> }
+    else { <button class="sec" name="signo" value="1" data-f="1:@v.Id">Agregar<span class="oculto"> @v.NombreCompleto</span></button> }
+</form>

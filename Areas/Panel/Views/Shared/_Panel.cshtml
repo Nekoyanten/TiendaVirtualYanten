@@ -1,0 +1,38 @@
+@{
+    var n = Actual.Negocio!; var rol = Actual.Rol!.Value; var c = (string?)ViewContext.RouteData.Values["controller"];
+    var menu = new[] { ("Inicio", "Inicio", rol == Rol.Dueno), ("Caja", "Caja", rol != Rol.Bodega), ("Pedidos", "Pedidos", true), ("Ventas", "Ventas", rol != Rol.Bodega),
+        ("Inventario", "Inventario", rol != Rol.Cajero), ("Productos", "Productos", rol == Rol.Dueno), ("Ajustes", "Ajustes", rol == Rol.Dueno) };
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] | @n.Nombre</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/css/tienda.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="barra-sup no-imprimir">
+        <a class="marca" href="/@n.Enlace">@n.Nombre<span class="oculto">, ver tienda</span></a>
+        <nav class="menu" aria-label="Panel">
+            @foreach (var (ctl, texto, ver) in menu)
+            {
+                if (ver) { <a asp-controller="@ctl" asp-action="Index" asp-route-id="" aria-current="@(c == ctl ? "page" : null)">@texto</a> }
+            }
+        </nav>
+        <nav class="menu" aria-label="Cuenta">
+            <a href="/cuenta">@rol.Texto()</a>
+            <form asp-antiforgery="true" action="/cuenta/salir" method="post"><button>Salir</button></form>
+        </nav>
+    </header>
+    <main>
+        @if (n.Suspendido) { <p class="nota error">Este negocio está suspendido. Solo puedes consultar.</p> }
+        <partial name="_Mensajes" />
+        @RenderBody()
+    </main>
+    <script src="~/js/tienda.js" asp-append-version="true" defer></script>
+    <script src="~/js/panel.js" asp-append-version="true" defer></script>
+    @RenderSection("Scripts", false)
+</body>
+</html>

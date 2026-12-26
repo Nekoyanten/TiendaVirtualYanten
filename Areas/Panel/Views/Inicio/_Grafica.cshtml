@@ -1,0 +1,38 @@
+@model List<DiaVenta>
+@{
+    // Escala con un paso redondo: 1, 2 o 5 por una potencia de diez
+    var max = Math.Max((double)Model.Max(d => d.Total), 1); var min = Math.Min((double)Model.Min(d => d.Total), 0);
+    var bruto = (max - min) / 4; var pot = Math.Pow(10, Math.Floor(Math.Log10(bruto)));
+    var paso = new[] { 1, 2, 5, 10 }.Select(k => k * pot).First(k => k >= bruto);
+    var (abajo, arriba) = (Math.Floor(min / paso) * paso, Math.Ceiling(max / paso) * paso);
+    double Y(double v) => 28 + 180 * (arriba - v) / (arriba - abajo);
+    var banda = 560.0 / Model.Count; var ancho = Math.Min(24, banda * .7);
+    var pico = Model.MaxBy(d => d.Total)!; var cada = Model.Count > 14 ? 5 : Model.Count > 7 ? 2 : 1;
+    string N(double v) => v.ToString("0.##");
+    string Corto(double v) => Math.Abs(v) >= 1e6 ? $"{(v < 0 ? "−" : "")}${Formato.Cantidad((decimal)Math.Abs(v / 1e6))} M" : Math.Abs(v) >= 1e4 ? $"{(v < 0 ? "−" : "")}${Formato.Cantidad((decimal)Math.Abs(v / 1e3))} mil" : Formato.Pesos((decimal)v);
+}
+<div class="desliza">
+<svg class="grafica" viewBox="0 0 640 236" role="img" aria-label="Ventas por día en pesos. El día más alto fue @Formato.Dia(pico.Dia), con @Formato.Pesos(pico.Total). El detalle está en la tabla.">
+    @for (var v = abajo; v <= arriba + paso / 2; v += paso)
+    {
+        <g><line class="eje" x1="72" x2="636" y1="@N(Y(v))" y2="@N(Y(v))" /><text x="64" y="@N(Y(v) + 4)" text-anchor="end">@Corto(v)</text></g>
+    }
+    @for (var i = 0; i < Model.Count; i++)
+    {
+        var d = Model[i]; var t = (double)d.Total; var x = 74 + banda * i + (banda - ancho) / 2; var y = Y(t); var cero = Y(0);
+        var r = Math.Min(Math.Min(4, ancho / 2), Math.Abs(cero - y)); var s = t < 0 ? -1 : 1; var centro = x + ancho / 2;
+        <g class="dia">
+            <rect class="zona" x="@N(74 + banda * i)" y="10" width="@N(banda)" height="200" />
+            @if (t != 0) { <path class="col" d="M@(N(x)) @(N(cero))V@(N(y + s * r))Q@(N(x)) @(N(y)) @(N(x + r)) @(N(y))H@(N(x + ancho - r))Q@(N(x + ancho)) @(N(y)) @(N(x + ancho)) @(N(y + s * r))V@(N(cero))Z" /> }
+            <text class="dato" x="@N(Math.Clamp(centro, 130, 580))" y="14" text-anchor="middle">@Formato.Dia(d.Dia): @Formato.Pesos(d.Total)</text>
+            @if ((Model.Count - 1 - i) % cada == 0) { <g><text x="@N(centro)" y="230" text-anchor="middle">@Formato.Dia(d.Dia)[..^5]</text></g> }
+        </g>
+    }
+</svg>
+</div>
+<details>
+    <summary>Ver los datos en una tabla</summary>
+    <table><thead><tr><th>Día</th><th class="n">Ventas</th></tr></thead><tbody>
+        @foreach (var d in Model) { <tr><td data-l="Día">@Formato.Dia(d.Dia)</td><td class="n" data-l="Ventas">@Formato.Pesos(d.Total)</td></tr> }
+    </tbody></table>
+</details>

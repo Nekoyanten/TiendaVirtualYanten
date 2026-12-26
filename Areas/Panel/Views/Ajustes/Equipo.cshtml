@@ -1,0 +1,22 @@
+@model (List<Membresia> Miembros, List<Invitacion> Invitaciones)
+@{ ViewData["Title"] = "Equipo"; }
+<div class="cab"><h1>Equipo</h1><a class="sec" asp-action="Index">Volver a ajustes</a></div>
+<ul class="lista-lineas">
+    @foreach (var m in Model.Miembros)
+    {
+        <li><span><strong>@m.Usuario!.Nombre</strong><br /><span class="suave">@m.Usuario.Email</span></span>
+            <form asp-action="CambiarRol" asp-route-id="@m.Id" method="post" class="linea-form"><label class="campo"><span class="oculto">Rol de @m.Usuario.Nombre</span><select name="rol">@foreach (var r in Enum.GetValues<Rol>()) { <option value="@r" selected="@(m.Rol == r)">@r.Texto()</option> }</select></label><button class="sec">Cambiar rol</button></form>
+            <form asp-action="CambiarRol" asp-route-id="@m.Id" method="post" data-confirmar="¿Quitar a @m.Usuario.Nombre del negocio?"><button class="sec">Quitar</button></form></li>
+    }
+</ul>
+<h2 class="aparte">Invitar a alguien</h2>
+<form asp-action="Invitar" method="post" class="linea-form junto">
+    <label class="campo"><span>Correo</span><input name="correo" type="email" required /></label>
+    <label class="campo"><span>Rol</span><select name="rol"><option value="Cajero">Cajero: cobra y atiende pedidos</option><option value="Bodega">Bodega: maneja inventario</option><option value="Dueno">Dueño: ve y cambia todo</option></select></label>
+    <button class="boton">Enviar invitación</button>
+</form>
+@if (Model.Invitaciones.Count > 0)
+{
+    <h2 class="aparte">Invitaciones sin aceptar</h2>
+    <ul class="lista-lineas">@foreach (var i in Model.Invitaciones) { <li><span>@i.Correo, @i.Rol.Texto()<br /><span class="suave">Vence @Formato.Momento(i.VenceEn)</span></span><form asp-action="BorrarInvitacion" asp-route-id="@i.Id" method="post"><button class="sec">Retirar</button></form></li> }</ul>
+}

@@ -1,0 +1,22 @@
+@model List<Venta>
+@{ ViewData["Title"] = "Ventas"; DateOnly a = ViewBag.Desde, b = ViewBag.Hasta; var dueno = Actual.Rol == Rol.Dueno; }
+<div class="cab"><div><h1>Ventas</h1>@if (!dueno) { <p class="suave">Aquí ves las ventas de tu turno abierto.</p> }</div></div>
+<form method="get" class="linea-form">
+    <label class="campo"><span>Desde</span><input type="date" name="desde" value="@a.ToString("yyyy-MM-dd")" /></label>
+    <label class="campo"><span>Hasta</span><input type="date" name="hasta" value="@b.ToString("yyyy-MM-dd")" /></label>
+    <label class="campo"><span>O número de comprobante</span><input type="number" name="numero" min="1" /></label>
+    <button class="sec">Ver ventas</button>
+</form>
+@if (Model.Count == 0) { <p class="vacio">No hay ventas con estos datos. Cambia las fechas o el número.</p> }
+else
+{
+    <div class="tabla junto"><table>
+        <thead><tr><th>Comprobante</th><th>Fecha</th><th>Vendió</th><th>Pago</th><th class="n">Total</th></tr></thead>
+        <tbody>@foreach (var v in Model)
+        {
+            <tr><th scope="row"><a asp-action="Detalle" asp-route-id="@v.Id">Venta @v.Numero</a>@if (v.Anulada) { <small class="mal">✕ Anulada</small> }</th><td data-l="Fecha">@Formato.Momento(v.Fecha)</td>
+                <td data-l="Vendió">@v.Usuario!.Nombre</td><td data-l="Pago">@string.Join(", ", v.Pagos.Select(p => p.Medio))</td><td class="n" data-l="Total">@Formato.Pesos(v.Total)</td></tr>
+        }</tbody>
+    </table></div>
+    @if (Model.Count == 300) { <p class="suave junto">Se muestran las 300 más recientes. Acorta las fechas para ver otras.</p> }
+}

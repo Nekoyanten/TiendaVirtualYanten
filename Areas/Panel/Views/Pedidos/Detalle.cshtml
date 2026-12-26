@@ -1,0 +1,40 @@
+@model Pedido
+@{
+    ViewData["Title"] = "Pedido " + Model.Numero; var rol = Actual.Rol!.Value; var c = Model.Cliente!;
+    var seriales = (ILookup<int, string>)ViewBag.Seriales; int? ventaId = ViewBag.VentaId; var abierto = Model.Estado < EstadoPedido.Entregado;
+    var accion = Model.Estado switch { EstadoPedido.Nuevo => "Confirmar pedido", EstadoPedido.Confirmado => Model.EsDomicilio ? "Marcar en camino" : "Marcar listo", _ => "Marcar entregado" };
+    var puede = abierto && (rol != Rol.Bodega || Model.Estado == EstadoPedido.Confirmado) && (Model.Estado != EstadoPedido.Listo || Model.Pagado);
+}
+<div class="cab"><div><h1>Pedido @Model.Numero</h1><p class="suave">@Model.Texto(), @(Model.Pagado ? "pagado" : "pago pendiente"). Llegó @Formato.Momento(Model.CreadoEn).</p></div>
+    <div class="acciones"><a class="sec" asp-action="Index" asp-route-id="">Volver</a>
+    @if (puede) { <form asp-action="Avanzar" asp-route-id="@Model.Id" method="post"><input type="hidden" name="desde" value="@Model.Estado" /><button class="boton">@accion</button></form> }</div></div>
+@if (Model.Estado == EstadoPedido.Cancelado) { <p class="nota error">Cancelado: @Model.MotivoCancelacion</p> }
+@if (Model.Estado == EstadoPedido.Nuevo && !Model.Pagado) { <p class="nota aviso">Si no se confirma ni se paga, se cancela solo el @Formato.Momento(Model.VenceEn).</p> }
+<div class="dos">
+    <section class="panel"><h2>Productos</h2><div class="junto"><partial name="~/Views/Tienda/_Resumen.cshtml" /></div></section>
+    <aside class="form">
+        <section><h2>Cliente</h2>
+            <p class="junto">@c.Nombre<br /><a href="https://wa.me/57@(c.Celular)" target="_blank" rel="noopener">@c.Celular, escribir por WhatsApp</a>@if (c.Correo != "") { <br />@c.Correo }</p>
+            <p class="junto">@(Model.EsDomicilio ? "Domicilio: " + Model.Direccion : "Recoge en la tienda")@if (Model.Nota != "") { <br />@("Nota: " + Model.Nota) }</p></section>
+        @if (ventaId != null && rol != Rol.Bodega) { <p><a asp-controller="Ventas" asp-action="Detalle" asp-route-id="@ventaId">Ver el comprobante</a></p> }
+        @if (abierto && !Model.Pagado && rol != Rol.Bodega)
+        {
+            <section><h2>Registrar pago</h2>
+            <form asp-action="Cobrar" asp-route-id="@Model.Id" method="post" class="form junto">
+                <label class="campo"><span>Medio de pago</span><select name="medio">@foreach (var m in Enum.GetValues<MedioPago>()) { <option value="@m" selected="@(m == Model.Medio)">@m</option> }</select></label>
+                <label class="campo" data-si="medio=Efectivo"><span>Efectivo recibido</span><input name="recibido" type="number" min="0" step="50" value="@Dinero.ACincuenta(Model.Total).ToString("0")" required /></label>
+                @foreach (var l in Model.Lineas.Where(l => l.Variante!.Producto!.UsaSerial))
+                {
+                    <fieldset><legend>Elige @Formato.Cantidad(l.Cantidad) @(l.Cantidad == 1 ? "serial" : "seriales") de @l.Descripcion</legend>
+                        @foreach (var s in seriales[l.VarianteId]) { <label class="op"><input type="checkbox" name="seriales[@l.VarianteId]" value="@s" /><span>@s</span></label> }</fieldset>
+                }
+                <div><button class="boton">Registrar pago de @Formato.Pesos(Model.Total)</button></div>
+            </form></section>
+        }
+        @if (abierto && !Model.Pagado && rol != Rol.Bodega)
+        {
+            <details><summary>Cancelar pedido</summary><form asp-action="Cancelar" asp-route-id="@Model.Id" method="post" class="linea-form"><label class="campo"><span>Motivo, lo verá el cliente</span><input name="motivo" maxlength="200" required /></label><button class="sec">Cancelar pedido</button></form></details>
+        }
+        else if (abierto && Model.Pagado && rol != Rol.Bodega) { <p class="suave">Para cancelar un pedido pagado, registra la devolución de su venta.</p> }
+    </aside>
+</div>

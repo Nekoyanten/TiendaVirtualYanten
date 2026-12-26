@@ -361,3 +361,11 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Tienda Virtual Yantén
+correos/
+wwwroot/images/subidas/
+
+# Paquete con el que se aplicó la rama plataforma; no es parte del proyecto
+actualizar-tienda-yanten/
+actualizar-tienda-yanten.zip
