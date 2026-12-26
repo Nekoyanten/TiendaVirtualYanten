@@ -25,7 +25,7 @@ No cobra en línea ni emite factura electrónica. Guarda los datos que pide un p
 - [Manual de usuario](docs/manual-de-usuario.md): cómo usarla según tu papel (dueño, cajero, bodega, cliente o administrador).
 - [Casos de uso](docs/casos-de-uso.md): qué hace cada actor, qué pasa cuando algo falla y qué prueba lo verifica.
 - [Plan de pruebas](docs/plan-de-pruebas.md): las pruebas automáticas, una lista de pruebas manuales y los criterios para aceptar un cambio.
-- [Diseño](docs/superpowers/specs/2026-12-24-plataforma-tiendas-design.md): las decisiones del sistema.
+- [Diseño](docs/diseno.md): las decisiones del sistema.
 
 ![Resumen del negocio con las ventas por día en pesos y los productos por agotarse](docs/capturas/detalle.webp)
 
@@ -97,7 +97,7 @@ Son 88: unitarias, de integración contra SQL Server real y de la aplicación co
 - **Repetir un envío no duplica.** Cada venta y cada pedido llevan una clave única.
 - **Ninguna tienda queda ilegible.** `Services/Apariencia.cs` calcula toda la paleta a partir del fondo y el acento, corrige solos los colores derivados y entrega una hoja `/{negocio}/estilo.css` versionada. La política de seguridad prohíbe estilos en línea, por eso los colores no van en el HTML.
 
-El diseño completo está en [`docs/superpowers/specs`](docs/superpowers/specs/2026-12-24-plataforma-tiendas-design.md).
+El diseño completo está en [`docs/diseno.md`](docs/diseno.md).
 
 ## Decisiones y aprendizajes
 
