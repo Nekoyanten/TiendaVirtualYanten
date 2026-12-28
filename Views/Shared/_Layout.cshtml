@@ -3,13 +3,13 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] | Tienda Virtual Yantén</title>
+    <title>@ViewData["Title"] | Tienda Virtual Yanten</title>
     <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="~/css/tienda.css" asp-append-version="true" />
 </head>
 <body>
     <header class="barra-sup">
-        <a class="marca" href="/">Tienda Virtual Yantén</a>
+        <a class="marca" href="/">Tienda Virtual Yanten</a>
         <nav class="menu" aria-label="Cuenta">
             @if (User.Identity?.IsAuthenticated == true)
             {
@@ -28,7 +28,7 @@
         @RenderBody()
     </main>
     <footer class="pie">
-        <span>Nicolas Yantén · <a href="https://nekoyanten.github.io">Portafolio</a><br />De datos dispersos a algo con forma.</span>
+        <span>Nicolas Yanten · <a href="https://nekoyanten.github.io">Portafolio</a><br />De datos dispersos a algo con forma.</span>
         <a href="/privacidad">Privacidad</a>
     </footer>
     <script src="~/js/tienda.js" asp-append-version="true" defer></script>

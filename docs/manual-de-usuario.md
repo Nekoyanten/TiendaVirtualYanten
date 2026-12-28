@@ -1,6 +1,6 @@
 # Manual de usuario
 
-Tienda Virtual Yantén reúne en un solo lugar la tienda en línea, el inventario y la caja de un negocio pequeño. Este manual explica cómo usarla según el papel que tengas.
+Tienda Virtual Yanten reúne en un solo lugar la tienda en línea, el inventario y la caja de un negocio pequeño. Este manual explica cómo usarla según el papel que tengas.
 
 | Si eres… | Lee |
 |---|---|

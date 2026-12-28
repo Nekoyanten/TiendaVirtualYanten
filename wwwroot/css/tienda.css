@@ -1,13 +1,15 @@
-/* Identidad de Nicolas Yantén. Cada negocio solo cambia el acento y, si quiere, el fondo de su tienda. */
+/* Identidad de Nicolas Yanten. Cada negocio solo cambia el acento y, si quiere, el fondo de su tienda. */
 @font-face { font-family: 'Hanken Grotesk'; src: url('../fonts/hanken-grotesk.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: 'Playfair'; src: url('../fonts/playfair.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 
+@font-face { font-family: 'Bebas Neue'; src: url('../fonts/bebas-neue.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+
 :root {
   color-scheme: dark;
-  --fondo: #040807; --panel: #0b1514; --linea: #1d3f3b; --borde: #47736d; --profundo: #0f4a45;
-  --acento: #25d0ba; --claro: #cbede6; --texto: #dbe7e4; --suave: #93aba7;
+  --fondo: #07050f; --panel: #120d22; --linea: #372c55; --borde: #766c91; --profundo: #21143f;
+  --acento: #b48cff; --claro: #eadfff; --texto: #d9d1ea; --suave: #aca1c6;
   --rojo: #ff9a8f; --verde: #86dc9a; --ambar: #f3c566;
-  --sans: 'Hanken Grotesk', system-ui, sans-serif; --serif: 'Playfair', Georgia, serif;
+  --sans: 'Hanken Grotesk', system-ui, sans-serif; --serif: 'Bebas Neue', Impact, sans-serif;
 }
 /* Los colores de cada tienda los calcula Services/Apariencia.cs y llegan en /{negocio}/estilo.css */
 
@@ -17,6 +19,7 @@
 [data-esquinas=redondas] { --radio: 14px; --radio-g: 20px; --radio-p: 16px; }
 
 /* Tipo de letra */
+[data-fuente=clasica] { --serif: 'Playfair', Georgia, serif; }
 [data-fuente=moderna] { --serif: var(--sans); }
 [data-fuente=moderna] :is(h1, h2, .marca) { font-weight: 700; letter-spacing: -.015em; }
 [data-fuente=sencilla] { --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --serif: var(--sans); }
@@ -27,6 +30,8 @@
 body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--fondo); color: var(--texto); font: 400 1rem/1.5 var(--sans); font-variant-numeric: tabular-nums; }
 h1, h2 { color: var(--claro); font-family: var(--serif); font-weight: 400; line-height: 1.15; margin: 0; text-wrap: balance; }
 h1 { font-size: clamp(1.9rem, 5vw, 2.75rem); }
+/* La letra de títulos de los paneles es más angosta y va más grande. */
+:root:not([data-fuente]) h1 { font-size: clamp(2.4rem, 6vw, 3.4rem); line-height: 1; } :root:not([data-fuente]) h2 { font-size: 1.8rem; } :root:not([data-fuente]) .intro h1 { font-size: clamp(3rem, 9vw, 5.4rem); line-height: .95; } :root:not([data-fuente]) .marca { font-size: 1.6rem; }
 h2 { font-size: 1.4rem; }
 p { margin: 0; }
 ul { list-style: none; margin: 0; padding: 0; }

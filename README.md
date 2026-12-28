@@ -1,4 +1,4 @@
-# Tienda Virtual Yantén
+# Tienda Virtual Yanten
 
 Tienda en línea, inventario y caja para negocios pequeños de Colombia, en una sola plataforma.
 
@@ -113,5 +113,5 @@ Funciona en local con datos de demostración. Antes de atender negocios reales f
 - Revisar con un contador y un abogado los comprobantes, los impuestos y la política de datos.
 
 ---
-Nicolas Yantén · [Portafolio](https://nekoyanten.github.io)
+Nicolas Yanten · [Portafolio](https://nekoyanten.github.io)
 De datos dispersos a algo con forma.
